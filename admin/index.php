@@ -1,0 +1,184 @@
+<?php
+require_once 'auth-check.php';
+require_once '../includes/db.php';
+require_once '../includes/functions.php';
+
+// إحصائيات
+$stats = [
+    'articles'  => $conn->query("SELECT COUNT(*) FROM articles")->fetch_row()[0],
+    'published' => $conn->query("SELECT COUNT(*) FROM articles WHERE status='published'")->fetch_row()[0],
+    'drafts'    => $conn->query("SELECT COUNT(*) FROM articles WHERE status='draft'")->fetch_row()[0],
+    'comments'  => $conn->query("SELECT COUNT(*) FROM comments WHERE status='pending'")->fetch_row()[0],
+    'views'     => $conn->query("SELECT COALESCE(SUM(views),0) FROM articles")->fetch_row()[0],
+    'categories'=> $conn->query("SELECT COUNT(*) FROM categories")->fetch_row()[0],
+];
+
+// آخر 5 مقالات
+$recentArticles = $conn->query("
+    SELECT a.id, a.title, a.status, a.views, a.published_at, c.name AS category_name
+    FROM articles a JOIN categories c ON a.category_id = c.id
+    ORDER BY a.published_at DESC LIMIT 5
+")->fetch_all(MYSQLI_ASSOC);
+
+// آخر 5 تعليقات معلقة
+$recentComments = $conn->query("
+    SELECT c.*, a.title AS article_title
+    FROM comments c JOIN articles a ON c.article_id = a.id
+    WHERE c.status = 'pending'
+    ORDER BY c.created_at DESC LIMIT 5
+")->fetch_all(MYSQLI_ASSOC);
+?>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة | الجزائر اليوم</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- الشريط الجانبي -->
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">🗞️</div>
+                <span class="sidebar-title">الجزائر اليوم</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.php" class="nav-item active">
+                    <span class="nav-icon">📊</span> لوحة التحكم
+                </a>
+                <a href="add-article.php" class="nav-item">
+                    <span class="nav-icon">➕</span> مقال جديد
+                </a>
+                <a href="articles.php" class="nav-item">
+                    <span class="nav-icon">📰</span> المقالات
+                </a>
+                <a href="categories.php" class="nav-item">
+                    <span class="nav-icon">🏷️</span> التصنيفات
+                </a>
+                <a href="comments.php" class="nav-item">
+                    <span class="nav-icon">💬</span> التعليقات
+                    <?php if ($stats['comments'] > 0): ?>
+                        <span class="nav-badge"><?= $stats['comments'] ?></span>
+                    <?php endif; ?>
+                </a>
+                <div class="nav-divider"></div>
+                <a href="../" class="nav-item" target="_blank">
+                    <span class="nav-icon">🌐</span> عرض الموقع
+                </a>
+                <a href="../logout.php" class="nav-item nav-logout">
+                    <span class="nav-icon">🚪</span> تسجيل خروج
+                </a>
+            </nav>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+                <h1>مرحباً، <?= htmlspecialchars($_SESSION['admin_name']) ?> 👋</h1>
+                <span class="header-date"><?= formatDateAr(date('Y-m-d')) ?></span>
+            </header>
+
+            <!-- بطاقات الإحصائيات -->
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">📰</div>
+                    <div class="stat-info">
+                        <span class="stat-num"><?= $stats['articles'] ?></span>
+                        <span class="stat-label">إجمالي المقالات</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <span class="stat-num"><?= $stats['published'] ?></span>
+                        <span class="stat-label">منشورة</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-warning">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-info">
+                        <span class="stat-num"><?= $stats['comments'] ?></span>
+                        <span class="stat-label">تعليقات معلقة</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-info">
+                    <div class="stat-icon">👁</div>
+                    <div class="stat-info">
+                        <span class="stat-num"><?= number_format($stats['views']) ?></span>
+                        <span class="stat-label">إجمالي المشاهدات</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- آخر المقالات -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2>📰 آخر المقالات</h2>
+                        <a href="articles.php" class="card-link">عرض الكل</a>
+                    </div>
+                    <div class="card-body">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>العنوان</th>
+                                    <th>التصنيف</th>
+                                    <th>الحالة</th>
+                                    <th>المشاهدات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($recentArticles as $art): ?>
+                                <tr>
+                                    <td><a href="edit-article.php?id=<?= $art['id'] ?>"><?= truncateText(htmlspecialchars($art['title']), 40) ?></a></td>
+                                    <td><?= htmlspecialchars($art['category_name']) ?></td>
+                                    <td>
+                                        <span class="status-badge status-<?= $art['status'] ?>">
+                                            <?= $art['status'] === 'published' ? 'منشور' : 'مسودة' ?>
+                                        </span>
+                                    </td>
+                                    <td><?= number_format($art['views']) ?></td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- آخر التعليقات المعلقة -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2>💬 تعليقات بانتظار الموافقة</h2>
+                        <a href="comments.php" class="card-link">عرض الكل</a>
+                    </div>
+                    <div class="card-body">
+                        <?php if (empty($recentComments)): ?>
+                            <p class="empty-state">لا توجد تعليقات معلقة ✨</p>
+                        <?php else: ?>
+                            <?php foreach ($recentComments as $c): ?>
+                            <div class="mini-comment">
+                                <div class="mini-comment-header">
+                                    <strong><?= htmlspecialchars($c['name']) ?></strong>
+                                    <small>على: <?= truncateText(htmlspecialchars($c['article_title']), 30) ?></small>
+                                </div>
+                                <p><?= truncateText(htmlspecialchars($c['comment']), 80) ?></p>
+                                <div class="mini-comment-actions">
+                                    <a href="comments.php?action=approve&id=<?= $c['id'] ?>" class="btn-sm btn-approve">✅ قبول</a>
+                                    <a href="comments.php?action=reject&id=<?= $c['id'] ?>" class="btn-sm btn-reject">❌ رفض</a>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="../assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+Options -Indexes
+ServerSignature Off
+
+# حماية الملفات الحساسة
+<FilesMatch "\.(sql|log|env|md)$">
+    Order deny,allow
+    Deny from all
+</FilesMatch>
+
+# إعادة توجيه URL نظيف (اختياري)
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^article/([^/]+)/?$ article.php?slug=$1 [QSA,L]
+RewriteRule ^category/([^/]+)/?$ category.php?slug=$1 [QSA,L]

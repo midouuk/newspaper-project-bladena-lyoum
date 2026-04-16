@@ -1,0 +1,282 @@
+/* =============================================
+   الاستجابة للشاشات — Responsive
+   ============================================= */
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .content-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    .featured-image {
+        height: 380px;
+    }
+
+    .featured-overlay h2 {
+        font-size: 1.6rem;
+    }
+
+    .related-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .header-top {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .date-info {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        margin-top: 4px;
+    }
+
+    .header-actions {
+        order: 2;
+        min-width: auto;
+    }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    :root {
+        --max-width: 100%;
+    }
+
+    .mobile-menu-toggle {
+        display: flex;
+    }
+
+    .main-nav {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 280px;
+        height: 100vh;
+        background: var(--primary-dark);
+        z-index: 200;
+        transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        padding-top: 60px;
+        box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+    }
+
+    .main-nav.open {
+        right: 0;
+    }
+
+    .nav-list {
+        flex-direction: column;
+        gap: 0;
+        padding: 20px 0;
+    }
+
+    .nav-link {
+        padding: 14px 24px;
+        font-size: 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .nav-link::after {
+        display: none;
+    }
+
+    .nav-link.active {
+        background: rgba(255,255,255,0.1);
+        border-right: 3px solid var(--accent);
+    }
+
+    /* Overlay */
+    .nav-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 190;
+    }
+
+    .nav-overlay.active {
+        display: block;
+    }
+
+    /* Featured */
+    .featured-image {
+        height: 300px;
+    }
+
+    .featured-overlay {
+        padding: 20px;
+    }
+
+    .featured-overlay h2 {
+        font-size: 1.3rem;
+    }
+
+    .featured-summary {
+        display: none;
+    }
+
+    .featured-meta {
+        gap: 12px;
+        font-size: 0.78rem;
+    }
+
+    /* News Grid */
+    .news-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    /* Article Page */
+    .article-title {
+        font-size: 1.5rem;
+    }
+
+    .article-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .article-content {
+        font-size: 1rem;
+    }
+
+    .related-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .share-buttons {
+        flex-direction: column;
+    }
+
+    .share-btn {
+        justify-content: center;
+    }
+
+    /* Comment Form */
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .comment-form {
+        padding: 20px;
+    }
+
+    .rating-select {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /* Footer */
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .footer-wave svg {
+        height: 30px;
+    }
+
+    /* Category Page */
+    .category-header-block {
+        padding: 24px;
+        border-radius: var(--radius);
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+    }
+
+    /* Search */
+    .search-page-form {
+        flex-direction: column;
+    }
+
+    /* Pagination */
+    .pagination {
+        flex-wrap: wrap;
+    }
+
+    /* Weather */
+    .weather-grid-full {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    /* Breaking bar */
+    .breaking-label {
+        padding: 0 12px;
+        font-size: 0.75rem;
+    }
+
+    /* Header */
+    .logo h1 {
+        font-size: 1.4rem;
+    }
+
+    .logo-tagline {
+        display: none;
+    }
+
+    .date-info {
+        display: none;
+    }
+
+    .header-actions {
+        min-width: auto;
+    }
+
+    .header-top {
+        padding: 12px 0;
+    }
+
+    .site-header {
+        position: sticky;
+        top: 0;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        font-size: 0.78rem;
+    }
+}
+
+/* Small Mobile */
+@media (max-width: 480px) {
+    .weather-grid-full {
+        grid-template-columns: 1fr;
+    }
+
+    .weather-card .temp {
+        font-size: 1.8rem;
+    }
+
+    .featured-image {
+        height: 240px;
+    }
+
+    .featured-overlay h2 {
+        font-size: 1.1rem;
+    }
+
+    .card-image {
+        height: 180px;
+    }
+
+    .login-box {
+        padding: 28px 20px;
+    }
+}

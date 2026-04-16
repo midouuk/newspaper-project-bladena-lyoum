@@ -1,0 +1,5 @@
+# منع تنفيذ PHP في مجلد الرفع
+php_flag engine off
+Options -Indexes
+Options -ExecCGI
+AddHandler cgi-script .php .pl .py .jsp .asp .sh .cgi
