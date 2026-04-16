@@ -67,7 +67,7 @@ require_once 'includes/header.php';
                     <?php if ($article['image']): ?>
                         <img src="<?= $article['image'] ?>" alt="<?= htmlspecialchars($article['title']) ?>" loading="lazy">
                     <?php else: ?>
-                        <div class="card-placeholder"><span>📄</span></div>
+                        <div class="card-placeholder"><span><i class="fa-regular fa-file-lines"></i></span></div>
                     <?php endif; ?>
                     <span class="cat-badge"><?= htmlspecialchars($article['category_name']) ?></span>
                 </div>
@@ -75,9 +75,9 @@ require_once 'includes/header.php';
                     <h3><?= htmlspecialchars($article['title']) ?></h3>
                     <p><?= truncateText(htmlspecialchars($article['summary'] ?? ''), 100) ?></p>
                     <div class="card-meta">
-                        <span>✍️ <?= htmlspecialchars($article['author']) ?></span>
-                        <span>📅 <?= timeAgo($article['published_at']) ?></span>
-                        <span>👁 <?= number_format($article['views']) ?></span>
+                        <span><i class="fa-solid fa-pen-nib"></i> <?= htmlspecialchars($article['author']) ?></span>
+                        <span><i class="fa-regular fa-calendar-days"></i> <?= timeAgo($article['published_at']) ?></span>
+                        <span><i class="fa-regular fa-eye"></i> <?= number_format($article['views']) ?></span>
                     </div>
                 </div>
             </a>
@@ -87,7 +87,7 @@ require_once 'includes/header.php';
 
     <?php if (empty($articles)): ?>
         <div class="no-results-box">
-            <span class="no-results-icon">📭</span>
+            <span class="no-results-icon"><i class="fa-regular fa-folder-open"></i></span>
             <p>لا توجد مقالات في هذا التصنيف حالياً</p>
         </div>
     <?php endif; ?>

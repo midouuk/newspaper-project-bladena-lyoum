@@ -43,44 +43,45 @@ $pendingCount = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pendin
     <title>إدارة التعليقات | لوحة الإدارة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
     <div class="admin-layout">
         <aside class="admin-sidebar" id="admin-sidebar">
             <div class="sidebar-header">
-                <div class="sidebar-logo">🗞️</div>
+                <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
                 <span class="sidebar-title">الجزائر اليوم</span>
             </div>
             <nav class="sidebar-nav">
-                <a href="index.php" class="nav-item"><span class="nav-icon">📊</span> لوحة التحكم</a>
-                <a href="add-article.php" class="nav-item"><span class="nav-icon">➕</span> مقال جديد</a>
-                <a href="articles.php" class="nav-item"><span class="nav-icon">📰</span> المقالات</a>
-                <a href="categories.php" class="nav-item"><span class="nav-icon">🏷️</span> التصنيفات</a>
-                <a href="comments.php" class="nav-item active"><span class="nav-icon">💬</span> التعليقات<?php if($pendingCount > 0): ?><span class="nav-badge"><?= $pendingCount ?></span><?php endif; ?></a>
+                <a href="index.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span> لوحة التحكم</a>
+                <a href="add-article.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-plus"></i></span> مقال جديد</a>
+                <a href="articles.php" class="nav-item"><span class="nav-icon"><i class="fa-regular fa-newspaper"></i></span> المقالات</a>
+                <a href="categories.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-tags"></i></span> التصنيفات</a>
+                <a href="comments.php" class="nav-item active"><span class="nav-icon"><i class="fa-regular fa-comments"></i></span> التعليقات<?php if($pendingCount > 0): ?><span class="nav-badge"><?= $pendingCount ?></span><?php endif; ?></a>
                 <div class="nav-divider"></div>
-                <a href="../" class="nav-item" target="_blank"><span class="nav-icon">🌐</span> عرض الموقع</a>
-                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon">🚪</span> تسجيل خروج</a>
+                <a href="../" class="nav-item" target="_blank"><span class="nav-icon"><i class="fa-solid fa-globe"></i></span> عرض الموقع</a>
+                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> تسجيل خروج</a>
             </nav>
         </aside>
 
         <main class="admin-main">
             <header class="admin-header">
                 <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
-                <h1>💬 إدارة التعليقات</h1>
+                <h1><i class="fa-regular fa-comments"></i> إدارة التعليقات</h1>
             </header>
 
             <!-- فلترة -->
             <div class="filter-bar">
-                <a href="?status=pending" class="filter-btn <?= $filter === 'pending' ? 'active' : '' ?>">🕐 معلقة (<?= $pendingCount ?>)</a>
-                <a href="?status=approved" class="filter-btn <?= $filter === 'approved' ? 'active' : '' ?>">✅ مقبولة</a>
-                <a href="?status=rejected" class="filter-btn <?= $filter === 'rejected' ? 'active' : '' ?>">❌ مرفوضة</a>
-                <a href="?status=all" class="filter-btn <?= $filter === 'all' ? 'active' : '' ?>">📋 الكل</a>
+                <a href="?status=pending" class="filter-btn <?= $filter === 'pending' ? 'active' : '' ?>"><i class="fa-regular fa-clock"></i> معلقة (<?= $pendingCount ?>)</a>
+                <a href="?status=approved" class="filter-btn <?= $filter === 'approved' ? 'active' : '' ?>"><i class="fa-solid fa-circle-check"></i> مقبولة</a>
+                <a href="?status=rejected" class="filter-btn <?= $filter === 'rejected' ? 'active' : '' ?>"><i class="fa-solid fa-circle-xmark"></i> مرفوضة</a>
+                <a href="?status=all" class="filter-btn <?= $filter === 'all' ? 'active' : '' ?>"><i class="fa-solid fa-clipboard-list"></i> الكل</a>
             </div>
 
             <div class="comments-admin-list">
                 <?php if (empty($comments)): ?>
-                    <p class="empty-state">لا توجد تعليقات في هذا القسم ✨</p>
+                    <p class="empty-state">لا توجد تعليقات في هذا القسم</p>
                 <?php endif; ?>
 
                 <?php foreach ($comments as $comment): ?>
@@ -98,9 +99,9 @@ $pendingCount = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pendin
                         <div class="comment-meta-admin">
                             <span class="status-badge status-<?= $comment['status'] ?>">
                                 <?php
-                                    if ($comment['status'] === 'pending') echo '🕐 معلق';
-                                    elseif ($comment['status'] === 'approved') echo '✅ مقبول';
-                                    else echo '❌ مرفوض';
+                                    if ($comment['status'] === 'pending') echo '<i class="fa-regular fa-clock"></i> معلق';
+                                    elseif ($comment['status'] === 'approved') echo '<i class="fa-solid fa-circle-check"></i> مقبول';
+                                    else echo '<i class="fa-solid fa-circle-xmark"></i> مرفوض';
                                 ?>
                             </span>
                             <small><?= timeAgo($comment['created_at']) ?></small>
@@ -114,17 +115,17 @@ $pendingCount = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pendin
                     <p class="comment-admin-body"><?= nl2br(htmlspecialchars($comment['comment'])) ?></p>
                     
                     <?php if ($comment['rating']): ?>
-                        <div class="comment-rating">التقييم: <?= str_repeat('⭐', $comment['rating']) ?></div>
+                        <div class="comment-rating">التقييم: <?= str_repeat('<i class="fa-solid fa-star" style="color:#f5a623;"></i>', $comment['rating']) ?></div>
                     <?php endif; ?>
 
                     <div class="comment-admin-actions">
                         <?php if ($comment['status'] !== 'approved'): ?>
-                            <a href="?action=approve&id=<?= $comment['id'] ?>" class="btn-sm btn-approve">✅ قبول</a>
+                            <a href="?action=approve&id=<?= $comment['id'] ?>" class="btn-sm btn-approve"><i class="fa-solid fa-circle-check"></i> قبول</a>
                         <?php endif; ?>
                         <?php if ($comment['status'] !== 'rejected'): ?>
-                            <a href="?action=reject&id=<?= $comment['id'] ?>" class="btn-sm btn-reject">❌ رفض</a>
+                            <a href="?action=reject&id=<?= $comment['id'] ?>" class="btn-sm btn-reject"><i class="fa-solid fa-circle-xmark"></i> رفض</a>
                         <?php endif; ?>
-                        <a href="?action=delete&id=<?= $comment['id'] ?>" class="btn-sm btn-delete" onclick="return confirm('هل أنت متأكد من حذف هذا التعليق؟')">🗑️ حذف</a>
+                        <a href="?action=delete&id=<?= $comment['id'] ?>" class="btn-sm btn-delete" onclick="return confirm('هل أنت متأكد من حذف هذا التعليق؟')"><i class="fa-solid fa-trash-can"></i> حذف</a>
                     </div>
                 </div>
                 <?php endforeach; ?>

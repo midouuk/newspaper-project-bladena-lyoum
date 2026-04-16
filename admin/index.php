@@ -36,6 +36,7 @@ $recentComments = $conn->query("
     <title>لوحة الإدارة | الجزائر اليوم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
@@ -43,34 +44,34 @@ $recentComments = $conn->query("
         <!-- الشريط الجانبي -->
         <aside class="admin-sidebar" id="admin-sidebar">
             <div class="sidebar-header">
-                <div class="sidebar-logo">🗞️</div>
+                <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
                 <span class="sidebar-title">الجزائر اليوم</span>
             </div>
             <nav class="sidebar-nav">
                 <a href="index.php" class="nav-item active">
-                    <span class="nav-icon">📊</span> لوحة التحكم
+                    <span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span> لوحة التحكم
                 </a>
                 <a href="add-article.php" class="nav-item">
-                    <span class="nav-icon">➕</span> مقال جديد
+                    <span class="nav-icon"><i class="fa-solid fa-plus"></i></span> مقال جديد
                 </a>
                 <a href="articles.php" class="nav-item">
-                    <span class="nav-icon">📰</span> المقالات
+                    <span class="nav-icon"><i class="fa-regular fa-newspaper"></i></span> المقالات
                 </a>
                 <a href="categories.php" class="nav-item">
-                    <span class="nav-icon">🏷️</span> التصنيفات
+                    <span class="nav-icon"><i class="fa-solid fa-tags"></i></span> التصنيفات
                 </a>
                 <a href="comments.php" class="nav-item">
-                    <span class="nav-icon">💬</span> التعليقات
+                    <span class="nav-icon"><i class="fa-regular fa-comments"></i></span> التعليقات
                     <?php if ($stats['comments'] > 0): ?>
                         <span class="nav-badge"><?= $stats['comments'] ?></span>
                     <?php endif; ?>
                 </a>
                 <div class="nav-divider"></div>
                 <a href="../" class="nav-item" target="_blank">
-                    <span class="nav-icon">🌐</span> عرض الموقع
+                    <span class="nav-icon"><i class="fa-solid fa-globe"></i></span> عرض الموقع
                 </a>
                 <a href="../logout.php" class="nav-item nav-logout">
-                    <span class="nav-icon">🚪</span> تسجيل خروج
+                    <span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> تسجيل خروج
                 </a>
             </nav>
         </aside>
@@ -79,35 +80,35 @@ $recentComments = $conn->query("
         <main class="admin-main">
             <header class="admin-header">
                 <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
-                <h1>مرحباً، <?= htmlspecialchars($_SESSION['admin_name']) ?> 👋</h1>
+                <h1>مرحباً، <?= htmlspecialchars($_SESSION['admin_name']) ?></h1>
                 <span class="header-date"><?= formatDateAr(date('Y-m-d')) ?></span>
             </header>
 
             <!-- بطاقات الإحصائيات -->
             <div class="stats-grid">
                 <div class="stat-card stat-primary">
-                    <div class="stat-icon">📰</div>
+                    <div class="stat-icon"><i class="fa-regular fa-newspaper"></i></div>
                     <div class="stat-info">
                         <span class="stat-num"><?= $stats['articles'] ?></span>
                         <span class="stat-label">إجمالي المقالات</span>
                     </div>
                 </div>
                 <div class="stat-card stat-success">
-                    <div class="stat-icon">✅</div>
+                    <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
                     <div class="stat-info">
                         <span class="stat-num"><?= $stats['published'] ?></span>
                         <span class="stat-label">منشورة</span>
                     </div>
                 </div>
                 <div class="stat-card stat-warning">
-                    <div class="stat-icon">💬</div>
+                    <div class="stat-icon"><i class="fa-regular fa-comments"></i></div>
                     <div class="stat-info">
                         <span class="stat-num"><?= $stats['comments'] ?></span>
                         <span class="stat-label">تعليقات معلقة</span>
                     </div>
                 </div>
                 <div class="stat-card stat-info">
-                    <div class="stat-icon">👁</div>
+                    <div class="stat-icon"><i class="fa-regular fa-eye"></i></div>
                     <div class="stat-info">
                         <span class="stat-num"><?= number_format($stats['views']) ?></span>
                         <span class="stat-label">إجمالي المشاهدات</span>
@@ -119,7 +120,7 @@ $recentComments = $conn->query("
                 <!-- آخر المقالات -->
                 <div class="dashboard-card">
                     <div class="card-header">
-                        <h2>📰 آخر المقالات</h2>
+                        <h2><i class="fa-regular fa-newspaper"></i> آخر المقالات</h2>
                         <a href="articles.php" class="card-link">عرض الكل</a>
                     </div>
                     <div class="card-body">
@@ -153,12 +154,12 @@ $recentComments = $conn->query("
                 <!-- آخر التعليقات المعلقة -->
                 <div class="dashboard-card">
                     <div class="card-header">
-                        <h2>💬 تعليقات بانتظار الموافقة</h2>
+                        <h2><i class="fa-regular fa-comments"></i> تعليقات بانتظار الموافقة</h2>
                         <a href="comments.php" class="card-link">عرض الكل</a>
                     </div>
                     <div class="card-body">
                         <?php if (empty($recentComments)): ?>
-                            <p class="empty-state">لا توجد تعليقات معلقة ✨</p>
+                            <p class="empty-state">لا توجد تعليقات معلقة</p>
                         <?php else: ?>
                             <?php foreach ($recentComments as $c): ?>
                             <div class="mini-comment">
@@ -168,8 +169,8 @@ $recentComments = $conn->query("
                                 </div>
                                 <p><?= truncateText(htmlspecialchars($c['comment']), 80) ?></p>
                                 <div class="mini-comment-actions">
-                                    <a href="comments.php?action=approve&id=<?= $c['id'] ?>" class="btn-sm btn-approve">✅ قبول</a>
-                                    <a href="comments.php?action=reject&id=<?= $c['id'] ?>" class="btn-sm btn-reject">❌ رفض</a>
+                                    <a href="comments.php?action=approve&id=<?= $c['id'] ?>" class="btn-sm btn-approve"><i class="fa-solid fa-circle-check"></i> قبول</a>
+                                    <a href="comments.php?action=reject&id=<?= $c['id'] ?>" class="btn-sm btn-reject"><i class="fa-solid fa-circle-xmark"></i> رفض</a>
                                 </div>
                             </div>
                             <?php endforeach; ?>

@@ -25,6 +25,9 @@ $csrfToken = generateCSRF();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
     <!-- CSS -->
     <link rel="stylesheet" href="/newspaper/assets/css/style.css">
     <link rel="stylesheet" href="/newspaper/assets/css/responsive.css">
@@ -54,7 +57,7 @@ $csrfToken = generateCSRF();
     <div class="container">
         <div class="header-top">
             <div class="date-info">
-                <span class="date-icon">📅</span>
+                <span class="date-icon"><i class="fa-regular fa-calendar-days"></i></span>
                 <span><?= formatDateAr(date('Y-m-d')) ?></span>
             </div>
             <a href="/newspaper/" class="logo">
@@ -90,7 +93,7 @@ $csrfToken = generateCSRF();
             <?php foreach ($categories as $cat): ?>
                 <li><a href="/newspaper/category.php?slug=<?= $cat['slug'] ?>" class="nav-link<?= (isset($currentSlug) && $currentSlug === $cat['slug']) ? ' active' : '' ?>"><?= htmlspecialchars($cat['name']) ?></a></li>
             <?php endforeach; ?>
-            <li><a href="/newspaper/weather.php" class="nav-link<?= (isset($currentPage) && $currentPage === 'weather') ? ' active' : '' ?>">🌤 الطقس</a></li>
+            <li><a href="/newspaper/weather.php" class="nav-link<?= (isset($currentPage) && $currentPage === 'weather') ? ' active' : '' ?>"><i class="fa-solid fa-cloud-sun"></i> الطقس</a></li>
         </ul>
     </div>
 </nav>

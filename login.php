@@ -38,13 +38,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>تسجيل الدخول | الجزائر اليوم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/newspaper/assets/css/style.css">
 </head>
 <body class="login-page">
     <div class="login-container">
         <div class="login-box">
             <div class="login-header">
-                <div class="login-logo">🗞️</div>
+                <div class="login-logo"><i class="fa-regular fa-newspaper"></i></div>
                 <h1>الجزائر اليوم</h1>
                 <p>تسجيل دخول لوحة الإدارة</p>
             </div>
@@ -57,14 +58,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="form-group">
                     <label for="username">اسم المستخدم</label>
                     <div class="input-icon">
-                        <span>👤</span>
+                        <span><i class="fa-regular fa-user"></i></span>
                         <input type="text" name="username" id="username" placeholder="أدخل اسم المستخدم" required autofocus>
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="password">كلمة المرور</label>
                     <div class="input-icon">
-                        <span>🔒</span>
+                        <span><i class="fa-solid fa-lock"></i></span>
                         <input type="password" name="password" id="password" placeholder="أدخل كلمة المرور" required>
                     </div>
                 </div>

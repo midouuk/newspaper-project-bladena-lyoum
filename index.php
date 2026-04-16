@@ -37,7 +37,7 @@ $mostRead = getMostRead(5);
                         <img src="<?= $featured['image'] ?>" alt="<?= htmlspecialchars($featured['title']) ?>" loading="eager">
                     <?php else: ?>
                         <div class="featured-placeholder">
-                            <span>📰</span>
+                            <span><i class="fa-regular fa-newspaper"></i></span>
                         </div>
                     <?php endif; ?>
                     <div class="featured-overlay">
@@ -45,9 +45,9 @@ $mostRead = getMostRead(5);
                         <h2><?= htmlspecialchars($featured['title']) ?></h2>
                         <p class="featured-summary"><?= htmlspecialchars($featured['summary']) ?></p>
                         <div class="featured-meta">
-                            <span>✍️ <?= htmlspecialchars($featured['author']) ?></span>
-                            <span>📅 <?= formatDateAr($featured['published_at']) ?></span>
-                            <span>👁 <?= number_format($featured['views']) ?></span>
+                            <span><i class="fa-solid fa-pen-nib"></i> <?= htmlspecialchars($featured['author']) ?></span>
+                            <span><i class="fa-regular fa-calendar-days"></i> <?= formatDateAr($featured['published_at']) ?></span>
+                            <span><i class="fa-regular fa-eye"></i> <?= number_format($featured['views']) ?></span>
                         </div>
                     </div>
                 </div>
@@ -62,7 +62,7 @@ $mostRead = getMostRead(5);
             <section class="section-block">
                 <div class="section-header">
                     <h2 class="section-title">
-                        <span class="title-icon">📰</span>
+                        <span class="title-icon"><i class="fa-regular fa-newspaper"></i></span>
                         آخر الأخبار
                     </h2>
                     <div class="section-line"></div>
@@ -76,7 +76,7 @@ $mostRead = getMostRead(5);
                                     <img src="<?= $article['image'] ?>" alt="<?= htmlspecialchars($article['title']) ?>" loading="lazy">
                                 <?php else: ?>
                                     <div class="card-placeholder">
-                                        <span>📄</span>
+                                        <span><i class="fa-regular fa-file-lines"></i></span>
                                     </div>
                                 <?php endif; ?>
                                 <span class="cat-badge"><?= $article['category_name'] ?></span>
@@ -85,9 +85,9 @@ $mostRead = getMostRead(5);
                                 <h3><?= htmlspecialchars($article['title']) ?></h3>
                                 <p><?= truncateText(htmlspecialchars($article['summary'] ?? ''), 100) ?></p>
                                 <div class="card-meta">
-                                    <span>✍️ <?= htmlspecialchars($article['author']) ?></span>
-                                    <span>📅 <?= timeAgo($article['published_at']) ?></span>
-                                    <span>👁 <?= number_format($article['views']) ?></span>
+                                    <span><i class="fa-solid fa-pen-nib"></i> <?= htmlspecialchars($article['author']) ?></span>
+                                    <span><i class="fa-regular fa-calendar-days"></i> <?= timeAgo($article['published_at']) ?></span>
+                                    <span><i class="fa-regular fa-eye"></i> <?= number_format($article['views']) ?></span>
                                 </div>
                             </div>
                         </a>
@@ -102,7 +102,7 @@ $mostRead = getMostRead(5);
             <!-- الأكثر قراءة -->
             <div class="sidebar-widget">
                 <h3 class="widget-title">
-                    <span class="title-icon">🔥</span>
+                    <span class="title-icon"><i class="fa-solid fa-fire"></i></span>
                     الأكثر قراءة
                 </h3>
                 <ul class="most-read-list">
@@ -121,7 +121,7 @@ $mostRead = getMostRead(5);
             <!-- ويجيت الطقس -->
             <div class="sidebar-widget weather-sidebar-widget">
                 <h3 class="widget-title">
-                    <span class="title-icon">🌤</span>
+                    <span class="title-icon"><i class="fa-solid fa-cloud-sun"></i></span>
                     حالة الطقس
                 </h3>
                 <div id="weather-cities" class="weather-mini"></div>
@@ -130,7 +130,7 @@ $mostRead = getMostRead(5);
             <!-- التصنيفات -->
             <div class="sidebar-widget">
                 <h3 class="widget-title">
-                    <span class="title-icon">🏷️</span>
+                    <span class="title-icon"><i class="fa-solid fa-tags"></i></span>
                     التصنيفات
                 </h3>
                 <div class="category-tags">

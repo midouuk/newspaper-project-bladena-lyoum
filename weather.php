@@ -7,7 +7,7 @@ require_once 'includes/header.php';
 
 <main class="container">
     <div class="weather-page-header">
-        <h1 class="page-title">🌤 حالة الطقس في الجزائر</h1>
+        <h1 class="page-title"><i class="fa-solid fa-cloud-sun"></i> حالة الطقس في الجزائر</h1>
         <p class="weather-subtitle">آخر تحديث لحالة الطقس في أهم المدن الجزائرية</p>
     </div>
     
@@ -19,7 +19,7 @@ require_once 'includes/header.php';
     </div>
 
     <div class="weather-note">
-        <p>📌 يتم تحديث بيانات الطقس كل ساعة من خلال خدمة OpenWeatherMap</p>
+        <p><i class="fa-solid fa-thumbtack"></i> يتم تحديث بيانات الطقس كل ساعة من خلال خدمة OpenWeatherMap</p>
     </div>
 </main>
 

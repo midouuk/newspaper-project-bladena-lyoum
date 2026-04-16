@@ -42,10 +42,10 @@
             <div class="footer-col">
                 <h3>تواصل معنا</h3>
                 <ul class="footer-contact">
-                    <li>📧 contact@newspaper.dz</li>
-                    <li>📱 +213 555 123 456</li>
-                    <li>📍 الجزائر العاصمة، حسين داي</li>
-                    <li>🕐 على مدار الساعة</li>
+                    <li><i class="fa-regular fa-envelope"></i> contact@newspaper.dz</li>
+                    <li><i class="fa-solid fa-mobile-screen-button"></i> +213 555 123 456</li>
+                    <li><i class="fa-solid fa-location-dot"></i> الجزائر العاصمة، حسين داي</li>
+                    <li><i class="fa-regular fa-clock"></i> على مدار الساعة</li>
                 </ul>
             </div>
         </div>

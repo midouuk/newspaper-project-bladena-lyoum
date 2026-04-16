@@ -75,31 +75,32 @@ $categories = getCategories();
     <title>تعديل المقال | لوحة الإدارة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
     <div class="admin-layout">
         <aside class="admin-sidebar" id="admin-sidebar">
             <div class="sidebar-header">
-                <div class="sidebar-logo">🗞️</div>
+                <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
                 <span class="sidebar-title">الجزائر اليوم</span>
             </div>
             <nav class="sidebar-nav">
-                <a href="index.php" class="nav-item"><span class="nav-icon">📊</span> لوحة التحكم</a>
-                <a href="add-article.php" class="nav-item"><span class="nav-icon">➕</span> مقال جديد</a>
-                <a href="articles.php" class="nav-item active"><span class="nav-icon">📰</span> المقالات</a>
-                <a href="categories.php" class="nav-item"><span class="nav-icon">🏷️</span> التصنيفات</a>
-                <a href="comments.php" class="nav-item"><span class="nav-icon">💬</span> التعليقات<?php if($pendingComments > 0): ?><span class="nav-badge"><?= $pendingComments ?></span><?php endif; ?></a>
+                <a href="index.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span> لوحة التحكم</a>
+                <a href="add-article.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-plus"></i></span> مقال جديد</a>
+                <a href="articles.php" class="nav-item active"><span class="nav-icon"><i class="fa-regular fa-newspaper"></i></span> المقالات</a>
+                <a href="categories.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-tags"></i></span> التصنيفات</a>
+                <a href="comments.php" class="nav-item"><span class="nav-icon"><i class="fa-regular fa-comments"></i></span> التعليقات<?php if($pendingComments > 0): ?><span class="nav-badge"><?= $pendingComments ?></span><?php endif; ?></a>
                 <div class="nav-divider"></div>
-                <a href="../" class="nav-item" target="_blank"><span class="nav-icon">🌐</span> عرض الموقع</a>
-                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon">🚪</span> تسجيل خروج</a>
+                <a href="../" class="nav-item" target="_blank"><span class="nav-icon"><i class="fa-solid fa-globe"></i></span> عرض الموقع</a>
+                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> تسجيل خروج</a>
             </nav>
         </aside>
 
         <main class="admin-main">
             <header class="admin-header">
                 <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
-                <h1>✏️ تعديل المقال</h1>
+                <h1><i class="fa-solid fa-pen-to-square"></i> تعديل المقال</h1>
             </header>
 
             <?php if ($msg): ?>
@@ -148,11 +149,11 @@ $categories = getCategories();
                             <div class="form-checks">
                                 <label class="check-label">
                                     <input type="checkbox" name="is_featured" <?= $article['is_featured'] ? 'checked' : '' ?>>
-                                    <span>⭐ مقال مميز</span>
+                                    <span><i class="fa-solid fa-star" style="color:#f5a623;"></i> مقال مميز</span>
                                 </label>
                                 <label class="check-label">
                                     <input type="checkbox" name="is_breaking" <?= $article['is_breaking'] ? 'checked' : '' ?>>
-                                    <span>🔴 خبر عاجل</span>
+                                    <span><i class="fa-solid fa-circle" style="color:#e74c3c;font-size:10px;"></i> خبر عاجل</span>
                                 </label>
                             </div>
                         </div>
@@ -171,8 +172,8 @@ $categories = getCategories();
                             </div>
                         </div>
 
-                        <button type="submit" class="btn-publish">💾 حفظ التعديلات</button>
-                        <a href="articles.php" class="btn-cancel">↩ العودة</a>
+                        <button type="submit" class="btn-publish"><i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات</button>
+                        <a href="articles.php" class="btn-cancel"><i class="fa-solid fa-arrow-rotate-left"></i> العودة</a>
                     </div>
                 </div>
             </form>

@@ -60,31 +60,32 @@ $pendingComments = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pen
     <title>إضافة مقال | لوحة الإدارة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
     <div class="admin-layout">
         <aside class="admin-sidebar" id="admin-sidebar">
             <div class="sidebar-header">
-                <div class="sidebar-logo">🗞️</div>
+                <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
                 <span class="sidebar-title">الجزائر اليوم</span>
             </div>
             <nav class="sidebar-nav">
-                <a href="index.php" class="nav-item"><span class="nav-icon">📊</span> لوحة التحكم</a>
-                <a href="add-article.php" class="nav-item active"><span class="nav-icon">➕</span> مقال جديد</a>
-                <a href="articles.php" class="nav-item"><span class="nav-icon">📰</span> المقالات</a>
-                <a href="categories.php" class="nav-item"><span class="nav-icon">🏷️</span> التصنيفات</a>
-                <a href="comments.php" class="nav-item"><span class="nav-icon">💬</span> التعليقات<?php if($pendingComments > 0): ?><span class="nav-badge"><?= $pendingComments ?></span><?php endif; ?></a>
+                <a href="index.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span> لوحة التحكم</a>
+                <a href="add-article.php" class="nav-item active"><span class="nav-icon"><i class="fa-solid fa-plus"></i></span> مقال جديد</a>
+                <a href="articles.php" class="nav-item"><span class="nav-icon"><i class="fa-regular fa-newspaper"></i></span> المقالات</a>
+                <a href="categories.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-tags"></i></span> التصنيفات</a>
+                <a href="comments.php" class="nav-item"><span class="nav-icon"><i class="fa-regular fa-comments"></i></span> التعليقات<?php if($pendingComments > 0): ?><span class="nav-badge"><?= $pendingComments ?></span><?php endif; ?></a>
                 <div class="nav-divider"></div>
-                <a href="../" class="nav-item" target="_blank"><span class="nav-icon">🌐</span> عرض الموقع</a>
-                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon">🚪</span> تسجيل خروج</a>
+                <a href="../" class="nav-item" target="_blank"><span class="nav-icon"><i class="fa-solid fa-globe"></i></span> عرض الموقع</a>
+                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> تسجيل خروج</a>
             </nav>
         </aside>
 
         <main class="admin-main">
             <header class="admin-header">
                 <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
-                <h1>➕ إضافة مقال جديد</h1>
+                <h1><i class="fa-solid fa-plus"></i> إضافة مقال جديد</h1>
             </header>
 
             <?php if ($msg): ?>
@@ -134,11 +135,11 @@ $pendingComments = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pen
                             <div class="form-checks">
                                 <label class="check-label">
                                     <input type="checkbox" name="is_featured">
-                                    <span>⭐ مقال مميز</span>
+                                    <span><i class="fa-solid fa-star" style="color:#f5a623;"></i> مقال مميز</span>
                                 </label>
                                 <label class="check-label">
                                     <input type="checkbox" name="is_breaking">
-                                    <span>🔴 خبر عاجل</span>
+                                    <span><i class="fa-solid fa-circle" style="color:#e74c3c;font-size:10px;"></i> خبر عاجل</span>
                                 </label>
                             </div>
                         </div>
@@ -149,7 +150,7 @@ $pendingComments = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pen
                                 <div class="image-upload" id="image-upload">
                                     <input type="file" name="image" id="image-input" accept="image/*" hidden>
                                     <label for="image-input" class="upload-label">
-                                        <span class="upload-icon">📷</span>
+                                        <span class="upload-icon"><i class="fa-solid fa-camera"></i></span>
                                         <span>اضغط لاختيار صورة</span>
                                         <small>JPG, PNG, WEBP — حتى 5MB</small>
                                     </label>
@@ -158,7 +159,7 @@ $pendingComments = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pen
                             </div>
                         </div>
 
-                        <button type="submit" class="btn-publish">🚀 نشر المقال</button>
+                        <button type="submit" class="btn-publish"><i class="fa-solid fa-paper-plane"></i> نشر المقال</button>
                     </div>
                 </div>
             </form>

@@ -50,31 +50,32 @@ $categories = $conn->query("
     <title>إدارة التصنيفات | لوحة الإدارة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
     <div class="admin-layout">
         <aside class="admin-sidebar" id="admin-sidebar">
             <div class="sidebar-header">
-                <div class="sidebar-logo">🗞️</div>
+                <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
                 <span class="sidebar-title">الجزائر اليوم</span>
             </div>
             <nav class="sidebar-nav">
-                <a href="index.php" class="nav-item"><span class="nav-icon">📊</span> لوحة التحكم</a>
-                <a href="add-article.php" class="nav-item"><span class="nav-icon">➕</span> مقال جديد</a>
-                <a href="articles.php" class="nav-item"><span class="nav-icon">📰</span> المقالات</a>
-                <a href="categories.php" class="nav-item active"><span class="nav-icon">🏷️</span> التصنيفات</a>
-                <a href="comments.php" class="nav-item"><span class="nav-icon">💬</span> التعليقات<?php if($pendingComments > 0): ?><span class="nav-badge"><?= $pendingComments ?></span><?php endif; ?></a>
+                <a href="index.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span> لوحة التحكم</a>
+                <a href="add-article.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-plus"></i></span> مقال جديد</a>
+                <a href="articles.php" class="nav-item"><span class="nav-icon"><i class="fa-regular fa-newspaper"></i></span> المقالات</a>
+                <a href="categories.php" class="nav-item active"><span class="nav-icon"><i class="fa-solid fa-tags"></i></span> التصنيفات</a>
+                <a href="comments.php" class="nav-item"><span class="nav-icon"><i class="fa-regular fa-comments"></i></span> التعليقات<?php if($pendingComments > 0): ?><span class="nav-badge"><?= $pendingComments ?></span><?php endif; ?></a>
                 <div class="nav-divider"></div>
-                <a href="../" class="nav-item" target="_blank"><span class="nav-icon">🌐</span> عرض الموقع</a>
-                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon">🚪</span> تسجيل خروج</a>
+                <a href="../" class="nav-item" target="_blank"><span class="nav-icon"><i class="fa-solid fa-globe"></i></span> عرض الموقع</a>
+                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> تسجيل خروج</a>
             </nav>
         </aside>
 
         <main class="admin-main">
             <header class="admin-header">
                 <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
-                <h1>🏷️ إدارة التصنيفات</h1>
+                <h1><i class="fa-solid fa-tags"></i> إدارة التصنيفات</h1>
             </header>
 
             <?php if ($msg === 'success'): ?>
@@ -88,7 +89,7 @@ $categories = $conn->query("
             <div class="dashboard-grid">
                 <!-- نموذج إضافة تصنيف -->
                 <div class="dashboard-card">
-                    <div class="card-header"><h2>➕ إضافة تصنيف جديد</h2></div>
+                    <div class="card-header"><h2><i class="fa-solid fa-plus"></i> إضافة تصنيف جديد</h2></div>
                     <div class="card-body">
                         <form method="POST" class="admin-form compact-form">
                             <div class="form-group">
@@ -110,7 +111,7 @@ $categories = $conn->query("
 
                 <!-- قائمة التصنيفات -->
                 <div class="dashboard-card">
-                    <div class="card-header"><h2>📋 التصنيفات الحالية</h2></div>
+                    <div class="card-header"><h2><i class="fa-solid fa-clipboard-list"></i> التصنيفات الحالية</h2></div>
                     <div class="card-body">
                         <table class="admin-table">
                             <thead>
@@ -130,7 +131,7 @@ $categories = $conn->query("
                                     <td dir="ltr"><code><?= htmlspecialchars($cat['slug']) ?></code></td>
                                     <td><?= $cat['article_count'] ?></td>
                                     <td>
-                                        <a href="categories.php?delete=<?= $cat['id'] ?>" class="btn-sm btn-delete" onclick="return confirm('هل أنت متأكد من حذف هذا التصنيف؟')">🗑️ حذف</a>
+                                        <a href="categories.php?delete=<?= $cat['id'] ?>" class="btn-sm btn-delete" onclick="return confirm('هل أنت متأكد من حذف هذا التصنيف؟')"><i class="fa-solid fa-trash-can"></i> حذف</a>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>

@@ -23,7 +23,7 @@ if ($q) {
 
 <main class="container">
     <div class="search-page-header">
-        <h1 class="page-title">🔍 البحث في الأخبار</h1>
+        <h1 class="page-title"><i class="fa-solid fa-magnifying-glass"></i> البحث في الأخبار</h1>
         <form action="search.php" method="GET" class="search-page-form">
             <input type="text" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="اكتب كلمة البحث..." autofocus>
             <button type="submit">بحث</button>
@@ -44,7 +44,7 @@ if ($q) {
                     <?php if ($article['image']): ?>
                         <img src="<?= $article['image'] ?>" alt="" loading="lazy">
                     <?php else: ?>
-                        <div class="card-placeholder"><span>📄</span></div>
+                        <div class="card-placeholder"><span><i class="fa-regular fa-file-lines"></i></span></div>
                     <?php endif; ?>
                     <span class="cat-badge"><?= htmlspecialchars($article['category_name']) ?></span>
                 </div>
@@ -52,8 +52,8 @@ if ($q) {
                     <h3><?= htmlspecialchars($article['title']) ?></h3>
                     <p><?= truncateText(htmlspecialchars($article['summary'] ?? ''), 100) ?></p>
                     <div class="card-meta">
-                        <span>✍️ <?= htmlspecialchars($article['author']) ?></span>
-                        <span>📅 <?= timeAgo($article['published_at']) ?></span>
+                        <span><i class="fa-solid fa-pen-nib"></i> <?= htmlspecialchars($article['author']) ?></span>
+                        <span><i class="fa-regular fa-calendar-days"></i> <?= timeAgo($article['published_at']) ?></span>
                     </div>
                 </div>
             </a>
@@ -63,7 +63,7 @@ if ($q) {
 
     <?php if ($q && empty($results)): ?>
     <div class="no-results-box">
-        <span class="no-results-icon">🔍</span>
+        <span class="no-results-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
         <h3>لا توجد نتائج</h3>
         <p>لم نجد نتائج مطابقة لبحثك. جرّب كلمات بحث مختلفة.</p>
     </div>

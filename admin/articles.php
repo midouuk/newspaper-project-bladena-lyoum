@@ -34,32 +34,33 @@ $articles = $conn->query("
     <title>إدارة المقالات | لوحة الإدارة</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
     <div class="admin-layout">
         <aside class="admin-sidebar" id="admin-sidebar">
             <div class="sidebar-header">
-                <div class="sidebar-logo">🗞️</div>
+                <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
                 <span class="sidebar-title">الجزائر اليوم</span>
             </div>
             <nav class="sidebar-nav">
-                <a href="index.php" class="nav-item"><span class="nav-icon">📊</span> لوحة التحكم</a>
-                <a href="add-article.php" class="nav-item"><span class="nav-icon">➕</span> مقال جديد</a>
-                <a href="articles.php" class="nav-item active"><span class="nav-icon">📰</span> المقالات</a>
-                <a href="categories.php" class="nav-item"><span class="nav-icon">🏷️</span> التصنيفات</a>
-                <a href="comments.php" class="nav-item"><span class="nav-icon">💬</span> التعليقات<?php if($pendingComments > 0): ?><span class="nav-badge"><?= $pendingComments ?></span><?php endif; ?></a>
+                <a href="index.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span> لوحة التحكم</a>
+                <a href="add-article.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-plus"></i></span> مقال جديد</a>
+                <a href="articles.php" class="nav-item active"><span class="nav-icon"><i class="fa-regular fa-newspaper"></i></span> المقالات</a>
+                <a href="categories.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-tags"></i></span> التصنيفات</a>
+                <a href="comments.php" class="nav-item"><span class="nav-icon"><i class="fa-regular fa-comments"></i></span> التعليقات<?php if($pendingComments > 0): ?><span class="nav-badge"><?= $pendingComments ?></span><?php endif; ?></a>
                 <div class="nav-divider"></div>
-                <a href="../" class="nav-item" target="_blank"><span class="nav-icon">🌐</span> عرض الموقع</a>
-                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon">🚪</span> تسجيل خروج</a>
+                <a href="../" class="nav-item" target="_blank"><span class="nav-icon"><i class="fa-solid fa-globe"></i></span> عرض الموقع</a>
+                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> تسجيل خروج</a>
             </nav>
         </aside>
 
         <main class="admin-main">
             <header class="admin-header">
                 <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
-                <h1>📰 إدارة المقالات</h1>
-                <a href="add-article.php" class="btn-add">➕ مقال جديد</a>
+                <h1><i class="fa-regular fa-newspaper"></i> إدارة المقالات</h1>
+                <a href="add-article.php" class="btn-add"><i class="fa-solid fa-plus"></i> مقال جديد</a>
             </header>
 
             <?php if (isset($_GET['msg']) && $_GET['msg'] === 'deleted'): ?>
@@ -93,8 +94,8 @@ $articles = $conn->query("
                             <td><?= $art['id'] ?></td>
                             <td>
                                 <div class="article-title-cell">
-                                    <?php if ($art['is_featured']): ?><span class="badge-featured">⭐</span><?php endif; ?>
-                                    <?php if ($art['is_breaking']): ?><span class="badge-breaking">🔴</span><?php endif; ?>
+                                    <?php if ($art['is_featured']): ?><span class="badge-featured"><i class="fa-solid fa-star" style="color:#f5a623;"></i></span><?php endif; ?>
+                                    <?php if ($art['is_breaking']): ?><span class="badge-breaking"><i class="fa-solid fa-circle" style="color:#e74c3c;font-size:10px;"></i></span><?php endif; ?>
                                     <?= truncateText(htmlspecialchars($art['title']), 50) ?>
                                 </div>
                             </td>
@@ -109,9 +110,9 @@ $articles = $conn->query("
                             <td><small><?= formatDateAr($art['published_at']) ?></small></td>
                             <td>
                                 <div class="action-buttons">
-                                    <a href="edit-article.php?id=<?= $art['id'] ?>" class="btn-sm btn-edit" title="تعديل">✏️</a>
-                                    <a href="articles.php?delete=<?= $art['id'] ?>" class="btn-sm btn-delete" onclick="return confirm('هل أنت متأكد من حذف هذا المقال؟')" title="حذف">🗑️</a>
-                                    <a href="../article.php?slug=<?= $art['slug'] ?>" class="btn-sm btn-view" target="_blank" title="عرض">👁</a>
+                                    <a href="edit-article.php?id=<?= $art['id'] ?>" class="btn-sm btn-edit" title="تعديل"><i class="fa-solid fa-pen-to-square"></i></a>
+                                    <a href="articles.php?delete=<?= $art['id'] ?>" class="btn-sm btn-delete" onclick="return confirm('هل أنت متأكد من حذف هذا المقال؟')" title="حذف"><i class="fa-solid fa-trash-can"></i></a>
+                                    <a href="../article.php?slug=<?= $art['slug'] ?>" class="btn-sm btn-view" target="_blank" title="عرض"><i class="fa-regular fa-eye"></i></a>
                                 </div>
                             </td>
                         </tr>

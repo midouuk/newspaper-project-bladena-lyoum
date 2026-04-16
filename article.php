@@ -100,8 +100,8 @@ require_once 'includes/header.php';
                         </div>
                     </div>
                     <div class="meta-stats">
-                        <span>👁 <?= number_format($article['views']) ?> مشاهدة</span>
-                        <span>💬 <?= count($comments) ?> تعليق</span>
+                        <span><i class="fa-regular fa-eye"></i> <?= number_format($article['views']) ?> مشاهدة</span>
+                        <span><i class="fa-regular fa-comments"></i> <?= count($comments) ?> تعليق</span>
                     </div>
                 </div>
             </div>
@@ -152,7 +152,7 @@ require_once 'includes/header.php';
                             <?php if ($rel['image']): ?>
                                 <img src="<?= $rel['image'] ?>" alt="" loading="lazy">
                             <?php else: ?>
-                                <div class="card-placeholder"><span>📄</span></div>
+                                <div class="card-placeholder"><span><i class="fa-regular fa-file-lines"></i></span></div>
                             <?php endif; ?>
                         </div>
                         <div class="related-body">
@@ -170,22 +170,22 @@ require_once 'includes/header.php';
         <!-- قسم التعليقات -->
         <section class="comments-section" id="comments">
             <h2 class="comments-title">
-                💬 التعليقات والآراء
+                <i class="fa-regular fa-comments"></i> التعليقات والآراء
                 <span class="comments-count">(<?= count($comments) ?>)</span>
             </h2>
 
             <?php if ($commentMsg === 'success'): ?>
-                <div class="alert alert-success">✅ تم إرسال تعليقك بنجاح وسيُنشر بعد المراجعة</div>
+                <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> تم إرسال تعليقك بنجاح وسيُنشر بعد المراجعة</div>
             <?php elseif ($commentMsg === 'error'): ?>
-                <div class="alert alert-error">❌ يرجى ملء جميع الحقول المطلوبة</div>
+                <div class="alert alert-error"><i class="fa-solid fa-circle-xmark"></i> يرجى ملء جميع الحقول المطلوبة</div>
             <?php elseif ($commentMsg === 'csrf_error'): ?>
-                <div class="alert alert-error">❌ طلب غير مصرح — يرجى إعادة المحاولة</div>
+                <div class="alert alert-error"><i class="fa-solid fa-circle-xmark"></i> طلب غير مصرح — يرجى إعادة المحاولة</div>
             <?php endif; ?>
 
             <!-- نموذج التعليق -->
             <form class="comment-form" method="POST" id="comment-form">
                 <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                <h3>💭 أضف رأيك</h3>
+                <h3><i class="fa-regular fa-comment-dots"></i> أضف رأيك</h3>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="comment-name">الاسم *</label>
@@ -216,7 +216,7 @@ require_once 'includes/header.php';
             <div class="comments-list">
                 <?php if (empty($comments)): ?>
                     <div class="no-comments">
-                        <span class="no-comments-icon">💬</span>
+                        <span class="no-comments-icon"><i class="fa-regular fa-comments"></i></span>
                         <p>لا توجد تعليقات بعد. كن أول من يعلّق!</p>
                     </div>
                 <?php endif; ?>
@@ -229,7 +229,7 @@ require_once 'includes/header.php';
                             <span class="comment-date"><?= timeAgo($comment['created_at']) ?></span>
                         </div>
                         <?php if ($comment['rating']): ?>
-                        <div class="comment-stars"><?= str_repeat('⭐', $comment['rating']) ?></div>
+                        <div class="comment-stars"><?= str_repeat('<i class="fa-solid fa-star" style="color:#f5a623;"></i>', $comment['rating']) ?></div>
                         <?php endif; ?>
                     </div>
                     <p class="comment-body"><?= nl2br(htmlspecialchars($comment['comment'])) ?></p>
