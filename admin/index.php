@@ -5,12 +5,12 @@ require_once '../includes/functions.php';
 
 // إحصائيات
 $stats = [
-    'articles'  => $conn->query("SELECT COUNT(*) FROM articles")->fetch_row()[0],
+    'articles' => $conn->query("SELECT COUNT(*) FROM articles")->fetch_row()[0],
     'published' => $conn->query("SELECT COUNT(*) FROM articles WHERE status='published'")->fetch_row()[0],
-    'drafts'    => $conn->query("SELECT COUNT(*) FROM articles WHERE status='draft'")->fetch_row()[0],
-    'comments'  => $conn->query("SELECT COUNT(*) FROM comments WHERE status='pending'")->fetch_row()[0],
-    'views'     => $conn->query("SELECT COALESCE(SUM(views),0) FROM articles")->fetch_row()[0],
-    'categories'=> $conn->query("SELECT COUNT(*) FROM categories")->fetch_row()[0],
+    'drafts' => $conn->query("SELECT COUNT(*) FROM articles WHERE status='draft'")->fetch_row()[0],
+    'comments' => $conn->query("SELECT COUNT(*) FROM comments WHERE status='pending'")->fetch_row()[0],
+    'views' => $conn->query("SELECT COALESCE(SUM(views),0) FROM articles")->fetch_row()[0],
+    'categories' => $conn->query("SELECT COUNT(*) FROM categories")->fetch_row()[0],
 ];
 
 // آخر 5 مقالات
@@ -30,15 +30,19 @@ $recentComments = $conn->query("
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة الإدارة | الجزائر اليوم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
+    <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
 </head>
+
 <body>
     <div class="admin-layout">
         <!-- الشريط الجانبي -->
@@ -80,9 +84,38 @@ $recentComments = $conn->query("
         <main class="admin-main">
             <header class="admin-header">
                 <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
-                <h1>مرحباً، <?= htmlspecialchars($_SESSION['admin_name']) ?></h1>
-                <span class="header-date"><?= formatDateAr(date('Y-m-d')) ?></span>
+                <?php
+                $hour = (int) date('H');
+                if ($hour < 12) {
+                    $greeting = 'صباح الخير';
+                    $icon = '<i class="fa-solid fa-sun"></i>';
+                } elseif ($hour < 18) {
+                    $greeting = 'مساء الخير';
+                    $icon = '<i class="fa-solid fa-cloud-sun"></i>';
+                } else {
+                    $greeting = 'مساء النور';
+                    $icon = '<i class="fa-solid fa-moon"></i>';
+                }
+                ?>
+                <h1><span class="greeting-emoji"><?= $icon ?></span> <?= $greeting ?>،
+                    <?= htmlspecialchars($_SESSION['admin_name']) ?>
+                </h1>
+                <span class="header-date"><i class="fa-regular fa-calendar-days"></i>
+                    <?= formatDateAr(date('Y-m-d')) ?></span>
+                <button class="admin-theme-toggle" id="admin-theme-toggle" title="تبديل الوضع"><i
+                        class="fa-solid fa-moon"></i></button>
+
             </header>
+
+            <!-- إجراءات سريعة -->
+            <div class="quick-actions">
+                <a href="add-article.php" class="quick-action-btn quick-action-add">
+                    <i class="fa-solid fa-plus"></i> إنشاء مقال جديد
+                </a>
+                <a href="../" target="_blank" class="quick-action-btn quick-action-view">
+                    <i class="fa-solid fa-globe"></i> عرض الموقع
+                </a>
+            </div>
 
             <!-- بطاقات الإحصائيات -->
             <div class="stats-grid">
@@ -135,16 +168,18 @@ $recentComments = $conn->query("
                             </thead>
                             <tbody>
                                 <?php foreach ($recentArticles as $art): ?>
-                                <tr>
-                                    <td><a href="edit-article.php?id=<?= $art['id'] ?>"><?= truncateText(htmlspecialchars($art['title']), 40) ?></a></td>
-                                    <td><?= htmlspecialchars($art['category_name']) ?></td>
-                                    <td>
-                                        <span class="status-badge status-<?= $art['status'] ?>">
-                                            <?= $art['status'] === 'published' ? 'منشور' : 'مسودة' ?>
-                                        </span>
-                                    </td>
-                                    <td><?= number_format($art['views']) ?></td>
-                                </tr>
+                                    <tr>
+                                        <td><a
+                                                href="edit-article.php?id=<?= $art['id'] ?>"><?= truncateText(htmlspecialchars($art['title']), 40) ?></a>
+                                        </td>
+                                        <td><?= htmlspecialchars($art['category_name']) ?></td>
+                                        <td>
+                                            <span class="status-badge status-<?= $art['status'] ?>">
+                                                <?= $art['status'] === 'published' ? 'منشور' : 'مسودة' ?>
+                                            </span>
+                                        </td>
+                                        <td><?= number_format($art['views']) ?></td>
+                                    </tr>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
@@ -162,17 +197,19 @@ $recentComments = $conn->query("
                             <p class="empty-state">لا توجد تعليقات معلقة</p>
                         <?php else: ?>
                             <?php foreach ($recentComments as $c): ?>
-                            <div class="mini-comment">
-                                <div class="mini-comment-header">
-                                    <strong><?= htmlspecialchars($c['name']) ?></strong>
-                                    <small>على: <?= truncateText(htmlspecialchars($c['article_title']), 30) ?></small>
+                                <div class="mini-comment">
+                                    <div class="mini-comment-header">
+                                        <strong><?= htmlspecialchars($c['name']) ?></strong>
+                                        <small>على: <?= truncateText(htmlspecialchars($c['article_title']), 30) ?></small>
+                                    </div>
+                                    <p><?= truncateText(htmlspecialchars($c['comment']), 80) ?></p>
+                                    <div class="mini-comment-actions">
+                                        <a href="comments.php?action=approve&id=<?= $c['id'] ?>" class="btn-sm btn-approve"><i
+                                                class="fa-solid fa-circle-check"></i> قبول</a>
+                                        <a href="comments.php?action=reject&id=<?= $c['id'] ?>" class="btn-sm btn-reject"><i
+                                                class="fa-solid fa-circle-xmark"></i> رفض</a>
+                                    </div>
                                 </div>
-                                <p><?= truncateText(htmlspecialchars($c['comment']), 80) ?></p>
-                                <div class="mini-comment-actions">
-                                    <a href="comments.php?action=approve&id=<?= $c['id'] ?>" class="btn-sm btn-approve"><i class="fa-solid fa-circle-check"></i> قبول</a>
-                                    <a href="comments.php?action=reject&id=<?= $c['id'] ?>" class="btn-sm btn-reject"><i class="fa-solid fa-circle-xmark"></i> رفض</a>
-                                </div>
-                            </div>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </div>
@@ -182,4 +219,5 @@ $recentComments = $conn->query("
     </div>
     <script src="../assets/js/admin.js"></script>
 </body>
+
 </html>

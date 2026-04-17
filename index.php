@@ -68,8 +68,8 @@ $mostRead = getMostRead(5);
                     <div class="section-line"></div>
                 </div>
                 <div class="news-grid">
-                    <?php foreach ($articles as $article): ?>
-                    <article class="news-card">
+                    <?php foreach ($articles as $index => $article): ?>
+                    <article class="news-card <?= $index === 0 ? 'hero-card' : '' ?>">
                         <a href="article.php?slug=<?= $article['slug'] ?>">
                             <div class="card-image">
                                 <?php if ($article['image']): ?>
@@ -84,6 +84,7 @@ $mostRead = getMostRead(5);
                             <div class="card-body">
                                 <h3><?= htmlspecialchars($article['title']) ?></h3>
                                 <p><?= truncateText(htmlspecialchars($article['summary'] ?? ''), 100) ?></p>
+                                <span class="read-more">اقرأ المزيد <i class="fa-solid fa-arrow-left"></i></span>
                                 <div class="card-meta">
                                     <span><i class="fa-solid fa-pen-nib"></i> <?= htmlspecialchars($article['author']) ?></span>
                                     <span><i class="fa-regular fa-calendar-days"></i> <?= timeAgo($article['published_at']) ?></span>

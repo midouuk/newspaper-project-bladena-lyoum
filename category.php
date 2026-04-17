@@ -74,6 +74,7 @@ require_once 'includes/header.php';
                 <div class="card-body">
                     <h3><?= htmlspecialchars($article['title']) ?></h3>
                     <p><?= truncateText(htmlspecialchars($article['summary'] ?? ''), 100) ?></p>
+                    <span class="read-more">اقرأ المزيد <i class="fa-solid fa-arrow-left"></i></span>
                     <div class="card-meta">
                         <span><i class="fa-solid fa-pen-nib"></i> <?= htmlspecialchars($article['author']) ?></span>
                         <span><i class="fa-regular fa-calendar-days"></i> <?= timeAgo($article['published_at']) ?></span>

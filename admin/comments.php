@@ -45,6 +45,7 @@ $pendingCount = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pendin
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
+    <script>if(localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
 </head>
 <body>
     <div class="admin-layout">
@@ -69,6 +70,7 @@ $pendingCount = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pendin
             <header class="admin-header">
                 <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
                 <h1><i class="fa-regular fa-comments"></i> إدارة التعليقات</h1>
+                <button class="admin-theme-toggle" id="admin-theme-toggle" title="تبديل الوضع"><i class="fa-solid fa-moon"></i></button>
             </header>
 
             <!-- فلترة -->

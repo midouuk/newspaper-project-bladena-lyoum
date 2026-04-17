@@ -1,9 +1,39 @@
 /**
- * الجزائر اليوم — JavaScript الرئيسي
+ * بلادنا اليوم — JavaScript الرئيسي
  * Main Frontend JavaScript
  */
 
 document.addEventListener('DOMContentLoaded', function () {
+    // ── Dark Mode Toggle ──
+    const themeToggle = document.getElementById('theme-toggle');
+    const root = document.documentElement;
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    
+    if (currentTheme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+        if (themeToggle) themeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
+    }
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            let targetTheme = 'light';
+            if (root.getAttribute('data-theme') !== 'dark') {
+                targetTheme = 'dark';
+            }
+
+            // Apply transition class
+            document.body.classList.add('theme-transition');
+            
+            root.setAttribute('data-theme', targetTheme);
+            localStorage.setItem('theme', targetTheme);
+            
+            // Remove transition class after animation resolves
+            setTimeout(() => {
+                document.body.classList.remove('theme-transition');
+            }, 400);
+            themeToggle.innerHTML = targetTheme === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+        });
+    }
 
     // ── شريط البحث ──
     const searchToggle = document.getElementById('search-toggle');
@@ -57,18 +87,46 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ── تأثير التمرير على الهيدر ──
-    const header = document.getElementById('site-header');
-    if (header) {
-        let lastScroll = 0;
+    const headerWrap = document.getElementById('site-header-wrap');
+    const backToTop = document.getElementById('back-to-top');
+    const progressBar = document.getElementById('reading-progress');
+
+    if (headerWrap || backToTop || progressBar) {
         window.addEventListener('scroll', () => {
-            const currentScroll = window.pageYOffset;
-            if (currentScroll > 100) {
-                header.style.boxShadow = '0 2px 20px rgba(0,0,0,0.1)';
-            } else {
-                header.style.boxShadow = 'none';
+            const scrollY = window.pageYOffset;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+
+            // Header shadow
+            if (headerWrap) {
+                if (scrollY > 50) {
+                    headerWrap.classList.add('scrolled');
+                } else {
+                    headerWrap.classList.remove('scrolled');
+                }
             }
-            lastScroll = currentScroll;
+
+            // Back to top button
+            if (backToTop) {
+                if (scrollY > 400) {
+                    backToTop.classList.add('visible');
+                } else {
+                    backToTop.classList.remove('visible');
+                }
+            }
+
+            // Reading progress bar
+            if (progressBar && docHeight > 0) {
+                const progress = (scrollY / docHeight) * 100;
+                progressBar.style.width = Math.min(progress, 100) + '%';
+            }
         }, { passive: true });
+    }
+
+    // Back to top click
+    if (backToTop) {
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
     }
 
     // ── تأثير ظهور البطاقات ──

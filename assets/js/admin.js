@@ -4,6 +4,36 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+    // ── تبديل الوضع الداكن / الفاتح ──
+    const themeToggle = document.getElementById('admin-theme-toggle');
+    if (themeToggle) {
+        // Set initial icon
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const icon = themeToggle.querySelector('i');
+        if (icon) {
+            icon.className = currentTheme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+
+            // Smooth transition
+            document.body.classList.add('theme-transition');
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+
+            // Update icon
+            if (icon) {
+                icon.className = newTheme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            }
+
+            // Remove transition class after animation completes
+            setTimeout(() => document.body.classList.remove('theme-transition'), 500);
+        });
+    }
+
     // ── تبديل الشريط الجانبي ──
     const sidebarToggle = document.getElementById('sidebar-toggle');
     const sidebar = document.getElementById('admin-sidebar');
