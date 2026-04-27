@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const themeToggle = document.getElementById('theme-toggle');
     const root = document.documentElement;
     const currentTheme = localStorage.getItem('theme') || 'light';
-    
+
     if (currentTheme === 'dark') {
         root.setAttribute('data-theme', 'dark');
         if (themeToggle) themeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
@@ -23,10 +23,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Apply transition class
             document.body.classList.add('theme-transition');
-            
+
             root.setAttribute('data-theme', targetTheme);
             localStorage.setItem('theme', targetTheme);
-            
+
             // Remove transition class after animation resolves
             setTimeout(() => {
                 document.body.classList.remove('theme-transition');
@@ -173,4 +173,62 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    const carousel = document.getElementById('trending-carousel');
+    const prevBtn = document.getElementById('trending-prev');
+    const nextBtn = document.getElementById('trending-next');
+    const dotsContainer = document.getElementById('carousel-dots');
+
+    if (carousel && prevBtn && nextBtn && dotsContainer) {
+        const slides = carousel.querySelectorAll('.carousel-slide');
+        const dots = dotsContainer.querySelectorAll('.carousel-dot');
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+
+        function goToSlide(index) {
+            if (index < 0) index = totalSlides - 1;
+            if (index >= totalSlides) index = 0;
+            currentSlide = index;
+
+            // Use CSS transform on the track, not scrollLeft
+            const track = document.getElementById('carousel-track');
+            track.style.transform = `translateX(${currentSlide * 100}%)`;
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+        }
+
+        prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+        nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                goToSlide(parseInt(dot.dataset.index));
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') goToSlide(currentSlide - 1);
+            if (e.key === 'ArrowLeft') goToSlide(currentSlide + 1);
+        });
+
+        let touchStartX = 0;
+        carousel.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        carousel.addEventListener('touchend', (e) => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 50) {
+                goToSlide(diff > 0 ? currentSlide + 1 : currentSlide - 1);
+            }
+        }, { passive: true });
+
+        let autoPlay = setInterval(() => goToSlide(currentSlide + 1), 6000);
+        carousel.addEventListener('mouseenter', () => clearInterval(autoPlay));
+        carousel.addEventListener('mouseleave', () => {
+            autoPlay = setInterval(() => goToSlide(currentSlide + 1), 6000);
+        });
+    }
 });

@@ -2,75 +2,130 @@
 header('Content-Type: application/json; charset=utf-8');
 require_once '../includes/db.php';
 
-// المدن الجزائرية مع إحداثياتها
+// المدن الجزائرية
 $cities = [
-    'الجزائر'   => ['lat' => 36.7538, 'lon' => 3.0588],
-    'وهران'     => ['lat' => 35.6969, 'lon' => -0.6331],
-    'قسنطينة'   => ['lat' => 36.3650, 'lon' => 6.6147],
-    'عنابة'     => ['lat' => 36.9000, 'lon' => 7.7667],
-    'تيزي وزو'  => ['lat' => 36.7167, 'lon' => 4.0500],
+    'الجزائر' => ['lat' => 36.7538, 'lon' => 3.0588],
+    'وهران' => ['lat' => 35.6969, 'lon' => -0.6331],
+    'قسنطينة' => ['lat' => 36.3650, 'lon' => 6.6147],
+    'عنابة' => ['lat' => 36.9000, 'lon' => 7.7667],
+    'تيزي وزو' => ['lat' => 36.7167, 'lon' => 4.0500],
+    'قالمة' => ['lat' => 36.4619, 'lon' => 7.4258],
 ];
 
-$API_KEY = 'YOUR_OPENWEATHERMAP_API_KEY';
-$result  = [];
+// رموز WMO
+$wmoCodes = [
+    0 => ['desc' => 'صافي', 'icon' => '01d'],
+    1 => ['desc' => 'صافي غالباً', 'icon' => '01d'],
+    2 => ['desc' => 'غائم جزئياً', 'icon' => '02d'],
+    3 => ['desc' => 'غائم', 'icon' => '03d'],
+    45 => ['desc' => 'ضباب', 'icon' => '50d'],
+    48 => ['desc' => 'ضباب متجمد', 'icon' => '50d'],
+    51 => ['desc' => 'رذاذ خفيف', 'icon' => '09d'],
+    53 => ['desc' => 'رذاذ', 'icon' => '09d'],
+    55 => ['desc' => 'رذاذ كثيف', 'icon' => '09d'],
+    61 => ['desc' => 'مطر خفيف', 'icon' => '10d'],
+    63 => ['desc' => 'مطر', 'icon' => '10d'],
+    65 => ['desc' => 'مطر غزير', 'icon' => '10d'],
+    71 => ['desc' => 'ثلج خفيف', 'icon' => '13d'],
+    73 => ['desc' => 'ثلج', 'icon' => '13d'],
+    75 => ['desc' => 'ثلج كثيف', 'icon' => '13d'],
+    80 => ['desc' => 'زخات مطر خفيفة', 'icon' => '09d'],
+    81 => ['desc' => 'زخات مطر', 'icon' => '09d'],
+    82 => ['desc' => 'زخات مطر غزيرة', 'icon' => '09d'],
+    95 => ['desc' => 'عاصفة رعدية', 'icon' => '11d'],
+    96 => ['desc' => 'عاصفة مع برد', 'icon' => '11d'],
+    99 => ['desc' => 'عاصفة مع برد كثيف', 'icon' => '11d'],
+];
+
+$result = [];
 
 foreach ($cities as $name => $coords) {
-    // تحقق من الـ cache
-    $safeName = $conn->real_escape_string($name);
-    $cached = $conn->query("
-        SELECT data FROM weather_cache
-        WHERE city = '$safeName' AND updated_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)
-    ");
-    
+    // جلب من الكاش
+    $cacheStmt = $conn->prepare("SELECT data FROM weather_cache WHERE city = ? AND updated_at > DATE_SUB(NOW(), INTERVAL 30 MINUTE)");
+    $cacheStmt->bind_param('s', $name);
+    $cacheStmt->execute();
+    $cached = $cacheStmt->get_result();
+
     if ($cached && $row = $cached->fetch_assoc()) {
-        $result[$name] = json_decode($row['data'], true);
-        continue;
+        $decoded = json_decode($row['data'], true);
+        if (json_last_error() === JSON_ERROR_NONE && isset($decoded['current']) && isset($decoded['daily'])) {
+            $result[$name] = $decoded;
+            continue;
+        }
     }
 
-    // جلب من API
-    $url = "https://api.openweathermap.org/data/2.5/weather?lat={$coords['lat']}&lon={$coords['lon']}&appid={$API_KEY}&units=metric&lang=ar";
-    
+    // طلب البيانات من Open-Meteo (حالي + توقعات 3 أيام)
+    $url = "https://api.open-meteo.com/v1/forecast?"
+        . "latitude={$coords['lat']}&longitude={$coords['lon']}"
+        . "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
+        . "&daily=temperature_2m_max,temperature_2m_min,weather_code"
+        . "&timezone=Africa/Algiers&forecast_days=3";
+
     $context = stream_context_create(['http' => ['timeout' => 5]]);
     $response = @file_get_contents($url, false, $context);
-    
+
     if ($response) {
         $data = json_decode($response, true);
-        if ($data && isset($data['cod']) && $data['cod'] == 200) {
-            $weather = [
-                'city'        => $name,
-                'temp'        => round($data['main']['temp']),
-                'feels_like'  => round($data['main']['feels_like']),
-                'description' => $data['weather'][0]['description'],
-                'icon'        => $data['weather'][0]['icon'],
-                'humidity'    => $data['main']['humidity'],
-                'wind'        => round($data['wind']['speed'] * 3.6),
-            ];
-            $result[$name] = $weather;
+        if ($data && isset($data['current'], $data['daily'])) {
+            $current = $data['current'];
+            $wmoCurrent = $current['weather_code'] ?? 0;
+            $wmoInfoCurrent = $wmoCodes[$wmoCurrent] ?? $wmoCodes[0];
+            $hour = (int) date('H');
+            $isNight = ($hour < 6 || $hour >= 20);
+            $iconCurrent = $wmoInfoCurrent['icon'];
+            if ($isNight)
+                $iconCurrent = str_replace('d', 'n', $iconCurrent);
 
-            // حفظ في الـ cache
-            $json = $conn->real_escape_string(json_encode($weather, JSON_UNESCAPED_UNICODE));
-            $conn->query("
-                INSERT INTO weather_cache (city, data) VALUES ('$safeName', '$json')
-                ON DUPLICATE KEY UPDATE data='$json', updated_at=NOW()
-            ");
+            // معالجة التوقعات اليومية
+            $dailyForecast = [];
+            $dailyData = $data['daily'];
+            for ($i = 0; $i < count($dailyData['time']); $i++) {
+                $code = $dailyData['weather_code'][$i] ?? 0;
+                $wmoInfo = $wmoCodes[$code] ?? $wmoCodes[0];
+                $dailyForecast[] = [
+                    'date' => $dailyData['time'][$i],
+                    'temp_max' => round($dailyData['temperature_2m_max'][$i]),
+                    'temp_min' => round($dailyData['temperature_2m_min'][$i]),
+                    'description' => $wmoInfo['desc'],
+                    'icon' => $wmoInfo['icon'],
+                ];
+            }
+
+            $weatherData = [
+                'current' => [
+                    'temp' => round($current['temperature_2m']),
+                    'feels_like' => round($current['apparent_temperature']),
+                    'description' => $wmoInfoCurrent['desc'],
+                    'icon' => $iconCurrent,
+                    'humidity' => round($current['relative_humidity_2m']),
+                    'wind' => round($current['wind_speed_10m']),
+                ],
+                'daily' => $dailyForecast,
+            ];
+
+            $result[$name] = $weatherData;
+
+            // تخزين في الكاش
+            $json = json_encode($weatherData, JSON_UNESCAPED_UNICODE);
+            $saveStmt = $conn->prepare("INSERT INTO weather_cache (city, data) VALUES (?, ?) ON DUPLICATE KEY UPDATE data=VALUES(data), updated_at=NOW()");
+            $saveStmt->bind_param('ss', $name, $json);
+            $saveStmt->execute();
+            continue;
         }
-    } else {
-        // بيانات وهمية للعرض في حالة عدم توفر API
-        $temps = [22, 25, 20, 23, 18];
-        $descs = ['صافي', 'غائم جزئياً', 'مشمس', 'غائم', 'معتدل'];
-        $icons = ['01d', '02d', '01d', '03d', '02d'];
-        $idx = array_search($name, array_keys($cities));
-        
-        $result[$name] = [
-            'city'        => $name,
-            'temp'        => $temps[$idx] + rand(-3, 3),
-            'feels_like'  => $temps[$idx] + rand(-2, 2),
-            'description' => $descs[$idx],
-            'icon'        => $icons[$idx],
-            'humidity'    => rand(40, 75),
-            'wind'        => rand(5, 25),
-        ];
     }
+
+    // بيانات احتياطية إن فشل كل شيء
+    $result[$name] = [
+        'current' => [
+            'temp' => '--',
+            'feels_like' => '--',
+            'description' => 'غير متوفر',
+            'icon' => '03d',
+            'humidity' => '--',
+            'wind' => '--',
+        ],
+        'daily' => [],
+    ];
 }
 
 echo json_encode($result, JSON_UNESCAPED_UNICODE);

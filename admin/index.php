@@ -3,6 +3,11 @@ require_once 'auth-check.php';
 require_once '../includes/db.php';
 require_once '../includes/functions.php';
 
+if (!$is_admin) {
+    header('Location: articles.php');
+    exit;
+}
+
 // إحصائيات
 $stats = [
     'articles' => $conn->query("SELECT COUNT(*) FROM articles")->fetch_row()[0],
@@ -27,6 +32,34 @@ $recentComments = $conn->query("
     WHERE c.status = 'pending'
     ORDER BY c.created_at DESC LIMIT 5
 ")->fetch_all(MYSQLI_ASSOC);
+
+// إحصائيات الشهور الأخيرة (لـ Chart.js)
+$monthlyStats = $conn->query("
+    SELECT DATE_FORMAT(published_at, '%Y-%m') AS month_key,
+           DATE_FORMAT(published_at, '%m/%Y') AS month_label,
+           COUNT(*) AS count
+    FROM articles
+    WHERE published_at >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
+    GROUP BY month_key
+    ORDER BY month_key ASC
+")->fetch_all(MYSQLI_ASSOC);
+
+$chartLabels = array_column($monthlyStats, 'month_label');
+$chartData = array_column($monthlyStats, 'count');
+
+// إحصائيات المشاهدات الشهرية
+$monthlyViews = $conn->query("
+    SELECT DATE_FORMAT(published_at, '%Y-%m') AS month_key,
+           DATE_FORMAT(published_at, '%m/%Y') AS month_label,
+           SUM(views) AS total_views
+    FROM articles
+    WHERE published_at >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
+    GROUP BY month_key
+    ORDER BY month_key ASC
+")->fetch_all(MYSQLI_ASSOC);
+
+$viewsLabels = array_column($monthlyViews, 'month_label');
+$viewsData = array_column($monthlyViews, 'total_views');
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -40,45 +73,14 @@ $recentComments = $conn->query("
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
 </head>
 
 <body>
     <div class="admin-layout">
         <!-- الشريط الجانبي -->
-        <aside class="admin-sidebar" id="admin-sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
-                <span class="sidebar-title">الجزائر اليوم</span>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="index.php" class="nav-item active">
-                    <span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span> لوحة التحكم
-                </a>
-                <a href="add-article.php" class="nav-item">
-                    <span class="nav-icon"><i class="fa-solid fa-plus"></i></span> مقال جديد
-                </a>
-                <a href="articles.php" class="nav-item">
-                    <span class="nav-icon"><i class="fa-regular fa-newspaper"></i></span> المقالات
-                </a>
-                <a href="categories.php" class="nav-item">
-                    <span class="nav-icon"><i class="fa-solid fa-tags"></i></span> التصنيفات
-                </a>
-                <a href="comments.php" class="nav-item">
-                    <span class="nav-icon"><i class="fa-regular fa-comments"></i></span> التعليقات
-                    <?php if ($stats['comments'] > 0): ?>
-                        <span class="nav-badge"><?= $stats['comments'] ?></span>
-                    <?php endif; ?>
-                </a>
-                <div class="nav-divider"></div>
-                <a href="../" class="nav-item" target="_blank">
-                    <span class="nav-icon"><i class="fa-solid fa-globe"></i></span> عرض الموقع
-                </a>
-                <a href="../logout.php" class="nav-item nav-logout">
-                    <span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> تسجيل خروج
-                </a>
-            </nav>
-        </aside>
+        <?php include 'includes/sidebar.php'; ?>
 
         <!-- المحتوى الرئيسي -->
         <main class="admin-main">
@@ -215,9 +217,98 @@ $recentComments = $conn->query("
                     </div>
                 </div>
             </div>
+
+            <!-- الرسوم البيانية -->
+            <div class="dashboard-grid" style="margin-top: 24px;">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-bar"></i> المقالات المنشورة شهرياً</h2>
+                    </div>
+                    <div class="card-body" style="padding: 20px;">
+                        <canvas id="articlesChart" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-line"></i> المشاهدات الشهرية</h2>
+                    </div>
+                    <div class="card-body" style="padding: 20px;">
+                        <canvas id="viewsChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
     <script src="../assets/js/admin.js"></script>
+    <script>
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const chartFont = { family: 'IBM Plex Sans Arabic' };
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)';
+        const tickColor = isDark ? '#94a3b8' : '#666';
+        const legendColor = isDark ? '#e2e8f0' : '#333';
+
+        // ── مخطط المقالات المنشورة ──
+        const ctx1 = document.getElementById('articlesChart');
+        if (ctx1) {
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: <?= json_encode($chartLabels) ?>,
+                    datasets: [{
+                        label: 'عدد المقالات',
+                        data: <?= json_encode(array_map('intval', $chartData)) ?>,
+                        backgroundColor: isDark ? 'rgba(74, 140, 199, 0.5)' : 'rgba(26, 58, 92, 0.6)',
+                        borderColor: isDark ? '#4a8cc7' : '#1a3a5c',
+                        borderWidth: 2,
+                        borderRadius: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { labels: { color: legendColor, font: chartFont } } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } },
+                        x: { ticks: { color: tickColor }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // ── مخطط المشاهدات الشهرية ──
+        const ctx2 = document.getElementById('viewsChart');
+        if (ctx2) {
+            const gradient = ctx2.getContext('2d').createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, isDark ? 'rgba(212, 160, 23, 0.35)' : 'rgba(212, 160, 23, 0.25)');
+            gradient.addColorStop(1, 'rgba(212, 160, 23, 0)');
+
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: <?= json_encode($viewsLabels) ?>,
+                    datasets: [{
+                        label: 'إجمالي المشاهدات',
+                        data: <?= json_encode(array_map('intval', $viewsData)) ?>,
+                        borderColor: '#d4a017',
+                        backgroundColor: gradient,
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#d4a017',
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        tension: 0.35,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { labels: { color: legendColor, font: chartFont } } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } },
+                        x: { ticks: { color: tickColor }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+    </script>
 </body>
 
 </html>

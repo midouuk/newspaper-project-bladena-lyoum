@@ -130,8 +130,8 @@ require_once 'includes/header.php';
                 </div>
             <?php endif; ?>
 
-            <div class="article-content">
-                <?= nl2br(htmlspecialchars($article['content'])) ?>
+            <div class="article-content ql-editor" style="padding: 0;">
+                <?= $article['content'] ?>
             </div>
 
             <!-- مشاركة المقال -->
@@ -165,27 +165,27 @@ require_once 'includes/header.php';
 
             <!-- مقالات ذات صلة -->
             <?php if (!empty($related)): ?>
-            <section class="related-section">
-                <h3 class="section-heading"><i class="fa-regular fa-newspaper"></i> مقالات ذات صلة</h3>
-                <div class="related-grid">
-                    <?php foreach ($related as $rel): ?>
-                    <a href="article.php?slug=<?= $rel['slug'] ?>" class="related-card">
-                        <div class="related-image">
-                            <?php if ($rel['image']): ?>
-                                <img src="<?= $rel['image'] ?>" alt="" loading="lazy">
-                            <?php else: ?>
-                                <div class="card-placeholder"><span><i class="fa-regular fa-file-lines"></i></span></div>
-                            <?php endif; ?>
-                        </div>
-                        <div class="related-body">
-                            <span class="cat-badge cat-badge-sm"><?= htmlspecialchars($rel['category_name']) ?></span>
-                            <h4><?= htmlspecialchars($rel['title']) ?></h4>
-                            <small><?= formatDateAr($rel['published_at']) ?></small>
-                        </div>
-                    </a>
-                    <?php endforeach; ?>
-                </div>
-            </section>
+                <section class="related-section">
+                    <h3 class="section-heading"><i class="fa-regular fa-newspaper"></i> مقالات ذات صلة</h3>
+                    <div class="related-grid">
+                        <?php foreach ($related as $rel): ?>
+                            <a href="article.php?slug=<?= $rel['slug'] ?>" class="related-card">
+                                <div class="related-image">
+                                    <?php if ($rel['image']): ?>
+                                        <img src="<?= $rel['image'] ?>" alt="" loading="lazy">
+                                    <?php else: ?>
+                                        <div class="card-placeholder"><span><i class="fa-regular fa-file-lines"></i></span></div>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="related-body">
+                                    <span class="cat-badge cat-badge-sm"><?= htmlspecialchars($rel['category_name']) ?></span>
+                                    <h4><?= htmlspecialchars($rel['title']) ?></h4>
+                                    <small><?= formatDateAr($rel['published_at']) ?></small>
+                                </div>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
             <?php endif; ?>
         </article>
 
@@ -195,74 +195,74 @@ require_once 'includes/header.php';
                 <i class="fa-regular fa-comments"></i> التعليقات والآراء
                 <span class="comments-count">(<?= count($comments) ?>)</span>
             </h3>
-                <?php if ($commentMsg === 'success'): ?>
-                    <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> تم إرسال تعليقك بنجاح وسيُنشر
-                        بعد المراجعة</div>
-                <?php elseif ($commentMsg === 'error'): ?>
-                    <div class="alert alert-error"><i class="fa-solid fa-circle-xmark"></i> يرجى ملء جميع الحقول المطلوبة
-                    </div>
-                <?php elseif ($commentMsg === 'csrf_error'): ?>
-                    <div class="alert alert-error"><i class="fa-solid fa-circle-xmark"></i> طلب غير مصرح — يرجى إعادة
-                        المحاولة</div>
-                <?php endif; ?>
+            <?php if ($commentMsg === 'success'): ?>
+                <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> تم إرسال تعليقك بنجاح وسيُنشر
+                    بعد المراجعة</div>
+            <?php elseif ($commentMsg === 'error'): ?>
+                <div class="alert alert-error"><i class="fa-solid fa-circle-xmark"></i> يرجى ملء جميع الحقول المطلوبة
+                </div>
+            <?php elseif ($commentMsg === 'csrf_error'): ?>
+                <div class="alert alert-error"><i class="fa-solid fa-circle-xmark"></i> طلب غير مصرح — يرجى إعادة
+                    المحاولة</div>
+            <?php endif; ?>
 
-                <!-- نموذج التعليق -->
-                <form class="comment-form" method="POST" id="comment-form">
-                    <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
-                    <h3><i class="fa-regular fa-comment-dots"></i> أضف رأيك</h3>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="comment-name">الاسم *</label>
-                            <input type="text" name="name" id="comment-name" placeholder="اسمك الكريم" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="comment-email">البريد الإلكتروني</label>
-                            <input type="email" name="email" id="comment-email" placeholder="بريدك (اختياري)">
-                        </div>
+            <!-- نموذج التعليق -->
+            <form class="comment-form" method="POST" id="comment-form" data-article-id="<?= $article['id'] ?>">
+                <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+                <h3><i class="fa-regular fa-comment-dots"></i> أضف رأيك</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="comment-name">الاسم *</label>
+                        <input type="text" name="name" id="comment-name" placeholder="اسمك الكريم" required>
                     </div>
                     <div class="form-group">
-                        <label for="comment-text">التعليق *</label>
-                        <textarea name="comment" id="comment-text" placeholder="اكتب تعليقك هنا..." rows="4"
-                            required></textarea>
+                        <label for="comment-email">البريد الإلكتروني</label>
+                        <input type="email" name="email" id="comment-email" placeholder="بريدك (اختياري)">
                     </div>
-                    <div class="rating-select">
-                        <label>تقييمك للمقال:</label>
-                        <div class="stars-input" id="stars-input">
-                            <?php for ($i = 5; $i >= 1; $i--): ?>
-                                <input type="radio" name="rating" id="star<?= $i ?>" value="<?= $i ?>">
-                                <label for="star<?= $i ?>" class="star-label" data-value="<?= $i ?>">★</label>
-                            <?php endfor; ?>
-                        </div>
-                    </div>
-                    <button type="submit" name="submit_comment" class="btn-submit">إرسال التعليق</button>
-                </form>
-
-                <!-- قائمة التعليقات -->
-                <div class="comments-list">
-                    <?php if (empty($comments)): ?>
-                        <div class="no-comments">
-                            <span class="no-comments-icon"><i class="fa-regular fa-comments"></i></span>
-                            <p>لا توجد تعليقات بعد. كن أول من يعلّق!</p>
-                        </div>
-                    <?php endif; ?>
-                    <?php foreach ($comments as $comment): ?>
-                        <div class="comment-card">
-                            <div class="comment-header">
-                                <div class="commenter-avatar"><?= mb_substr($comment['name'], 0, 1) ?></div>
-                                <div class="commenter-info">
-                                    <strong><?= htmlspecialchars($comment['name']) ?></strong>
-                                    <span class="comment-date"><?= timeAgo($comment['created_at']) ?></span>
-                                </div>
-                                <?php if ($comment['rating']): ?>
-                                    <div class="comment-stars">
-                                        <?= str_repeat('<i class="fa-solid fa-star" style="color:#f5a623;"></i>', $comment['rating']) ?>
-                                    </div>
-                                <?php endif; ?>
-                            </div>
-                            <p class="comment-body"><?= nl2br(htmlspecialchars($comment['comment'])) ?></p>
-                        </div>
-                    <?php endforeach; ?>
                 </div>
+                <div class="form-group">
+                    <label for="comment-text">التعليق *</label>
+                    <textarea name="comment" id="comment-text" placeholder="اكتب تعليقك هنا..." rows="4"
+                        required></textarea>
+                </div>
+                <div class="rating-select">
+                    <label>تقييمك للمقال:</label>
+                    <div class="stars-input" id="stars-input">
+                        <?php for ($i = 5; $i >= 1; $i--): ?>
+                            <input type="radio" name="rating" id="star<?= $i ?>" value="<?= $i ?>">
+                            <label for="star<?= $i ?>" class="star-label" data-value="<?= $i ?>">★</label>
+                        <?php endfor; ?>
+                    </div>
+                </div>
+                <button type="submit" name="submit_comment" class="btn-submit">إرسال التعليق</button>
+            </form>
+
+            <!-- قائمة التعليقات -->
+            <div class="comments-list">
+                <?php if (empty($comments)): ?>
+                    <div class="no-comments">
+                        <span class="no-comments-icon"><i class="fa-regular fa-comments"></i></span>
+                        <p>لا توجد تعليقات بعد. كن أول من يعلّق!</p>
+                    </div>
+                <?php endif; ?>
+                <?php foreach ($comments as $comment): ?>
+                    <div class="comment-card">
+                        <div class="comment-header">
+                            <div class="commenter-avatar"><?= mb_substr($comment['name'], 0, 1) ?></div>
+                            <div class="commenter-info">
+                                <strong><?= htmlspecialchars($comment['name']) ?></strong>
+                                <span class="comment-date"><?= timeAgo($comment['created_at']) ?></span>
+                            </div>
+                            <?php if ($comment['rating']): ?>
+                                <div class="comment-stars">
+                                    <?= str_repeat('<i class="fa-solid fa-star" style="color:#f5a623;"></i>', $comment['rating']) ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <p class="comment-body"><?= nl2br(htmlspecialchars($comment['comment'])) ?></p>
+                    </div>
+                <?php endforeach; ?>
+            </div>
         </section>
     </div>
 </main>

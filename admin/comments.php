@@ -3,22 +3,56 @@ require_once 'auth-check.php';
 require_once '../includes/db.php';
 require_once '../includes/functions.php';
 
+if (!$is_admin) {
+    header('Location: articles.php');
+    exit;
+}
+
 // معالجة الإجراءات
 if (isset($_GET['action'], $_GET['id'])) {
     $id     = (int)$_GET['id'];
     $action = $_GET['action'];
 
     if ($action === 'approve') {
-        $conn->query("UPDATE comments SET status='approved' WHERE id=$id");
+        $stmt = $conn->prepare("UPDATE comments SET status='approved' WHERE id=?");
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
     } elseif ($action === 'reject') {
-        $conn->query("UPDATE comments SET status='rejected' WHERE id=$id");
+        $stmt = $conn->prepare("UPDATE comments SET status='rejected' WHERE id=?");
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
     } elseif ($action === 'delete') {
-        $conn->query("DELETE FROM comments WHERE id=$id");
+        $stmt = $conn->prepare("DELETE FROM comments WHERE id=?");
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
     }
     header('Location: comments.php');
     exit;
 }
 
+// إجراءات جماعية
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bulk_action'], $_POST['selected'])) {
+    $action = $_POST['bulk_action'];
+    $ids = array_map('intval', $_POST['selected']);
+    
+    foreach ($ids as $id) {
+        if ($action === 'approve') {
+            $stmt = $conn->prepare("UPDATE comments SET status='approved' WHERE id=?");
+            $stmt->bind_param('i', $id);
+            $stmt->execute();
+        } elseif ($action === 'reject') {
+            $stmt = $conn->prepare("UPDATE comments SET status='rejected' WHERE id=?");
+            $stmt->bind_param('i', $id);
+            $stmt->execute();
+        } elseif ($action === 'delete') {
+            $stmt = $conn->prepare("DELETE FROM comments WHERE id=?");
+            $stmt->bind_param('i', $id);
+            $stmt->execute();
+        }
+    }
+    header('Location: comments.php');
+    exit;
+}
 // فلترة
 $filter = $_GET['status'] ?? 'pending';
 $validFilters = ['pending', 'approved', 'rejected', 'all'];
@@ -49,22 +83,7 @@ $pendingCount = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pendin
 </head>
 <body>
     <div class="admin-layout">
-        <aside class="admin-sidebar" id="admin-sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
-                <span class="sidebar-title">الجزائر اليوم</span>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="index.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span> لوحة التحكم</a>
-                <a href="add-article.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-plus"></i></span> مقال جديد</a>
-                <a href="articles.php" class="nav-item"><span class="nav-icon"><i class="fa-regular fa-newspaper"></i></span> المقالات</a>
-                <a href="categories.php" class="nav-item"><span class="nav-icon"><i class="fa-solid fa-tags"></i></span> التصنيفات</a>
-                <a href="comments.php" class="nav-item active"><span class="nav-icon"><i class="fa-regular fa-comments"></i></span> التعليقات<?php if($pendingCount > 0): ?><span class="nav-badge"><?= $pendingCount ?></span><?php endif; ?></a>
-                <div class="nav-divider"></div>
-                <a href="../" class="nav-item" target="_blank"><span class="nav-icon"><i class="fa-solid fa-globe"></i></span> عرض الموقع</a>
-                <a href="../logout.php" class="nav-item nav-logout"><span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> تسجيل خروج</a>
-            </nav>
-        </aside>
+        <?php include 'includes/sidebar.php'; ?>
 
         <main class="admin-main">
             <header class="admin-header">
@@ -81,6 +100,20 @@ $pendingCount = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pendin
                 <a href="?status=all" class="filter-btn <?= $filter === 'all' ? 'active' : '' ?>"><i class="fa-solid fa-clipboard-list"></i> الكل</a>
             </div>
 
+            <!-- شريط الإجراءات الجماعية -->
+            <form method="POST" id="bulk-form">
+            <div class="bulk-bar" id="bulk-bar" style="display:none;">
+                <label class="bulk-select-all">
+                    <input type="checkbox" id="select-all"> تحديد الكل
+                </label>
+                <span class="bulk-count" id="bulk-count">0 محدد</span>
+                <div class="bulk-actions">
+                    <button type="submit" name="bulk_action" value="approve" class="btn-sm btn-approve"><i class="fa-solid fa-circle-check"></i> قبول</button>
+                    <button type="submit" name="bulk_action" value="reject" class="btn-sm btn-reject"><i class="fa-solid fa-circle-xmark"></i> رفض</button>
+                    <button type="submit" name="bulk_action" value="delete" class="btn-sm btn-delete" onclick="return confirm('هل أنت متأكد من حذف التعليقات المحددة؟')"><i class="fa-solid fa-trash-can"></i> حذف</button>
+                </div>
+            </div>
+
             <div class="comments-admin-list">
                 <?php if (empty($comments)): ?>
                     <p class="empty-state">لا توجد تعليقات في هذا القسم</p>
@@ -89,7 +122,8 @@ $pendingCount = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pendin
                 <?php foreach ($comments as $comment): ?>
                 <div class="comment-admin-card status-<?= $comment['status'] ?>">
                     <div class="comment-admin-header">
-                        <div class="commenter-info-admin">
+                        <div class="commenter-info-admin" style="display:flex;align-items:center;gap:10px;">
+                            <input type="checkbox" name="selected[]" value="<?= $comment['id'] ?>" class="bulk-checkbox">
                             <div class="commenter-avatar-admin"><?= mb_substr($comment['name'], 0, 1) ?></div>
                             <div>
                                 <strong><?= htmlspecialchars($comment['name']) ?></strong>
@@ -132,6 +166,7 @@ $pendingCount = $conn->query("SELECT COUNT(*) FROM comments WHERE status='pendin
                 </div>
                 <?php endforeach; ?>
             </div>
+            </form>
         </main>
     </div>
     <script src="../assets/js/admin.js"></script>

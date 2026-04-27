@@ -2,25 +2,33 @@
 <footer class="site-footer">
     <div class="footer-wave">
         <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
-            <path d="M0,40 C360,100 720,0 1080,60 C1260,90 1380,50 1440,40 L1440,100 L0,100 Z" fill="currentColor"/>
+            <path d="M0,40 C360,100 720,0 1080,60 C1260,90 1380,50 1440,40 L1440,100 L0,100 Z" fill="currentColor" />
         </svg>
     </div>
     <div class="container">
         <div class="footer-grid">
             <div class="footer-col footer-about">
                 <h3 class="footer-logo">بلادنا اليوم</h3>
-                <p>موقع إخباري يومي شامل يغطي أهم الأحداث والمستجدات محلياً ودولياً. نلتزم بالمصداقية والموضوعية في نقل الخبر.</p>
+                <p>موقع إخباري يومي شامل يغطي أهم الأحداث والمستجدات محلياً ودولياً. نلتزم بالمصداقية والموضوعية في نقل
+                    الخبر.</p>
                 <div class="footer-social">
-                    <a href="#" aria-label="فيسبوك" class="social-link">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                    <a href="https://www.facebook.com/EnnaharTv" aria-label="فيسبوك" class="social-link" target="_blank"
+                        rel="noopener">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                        </svg>
                     </a>
-                    <a href="#" aria-label="إكس" class="social-link" style="display: flex; align-items: center; justify-content: center;">
+                    <a href="https://x.com/ennaharonline" aria-label="إكس" class="social-link"
+                        style="display: flex; align-items: center; justify-content: center;" target="_blank"
+                        rel="noopener">
                         <i class="fa-brands fa-x-twitter" style="font-size: 1.1em; line-height: 1;"></i>
                     </a>
-                    <a href="#" aria-label="إنستغرام" class="social-link">
+                    <a href="https://www.instagram.com/ennahar.tv/" aria-label="إنستغرام" class="social-link"
+                        target="_blank" rel="noopener">
                         <i class="fa-brands fa-instagram" style="font-size: 1.15em;"></i>
                     </a>
-                    <a href="#" aria-label="يوتيوب" class="social-link social-youtube">
+                    <a href="https://www.youtube.com/EnnaharTvlive" aria-label="يوتيوب"
+                        class="social-link social-youtube" target="_blank" rel="noopener">
                         <i class="fa-brands fa-youtube"></i>
                     </a>
                 </div>
@@ -29,7 +37,9 @@
                 <h3>التصنيفات</h3>
                 <ul class="footer-links">
                     <?php foreach ($categories as $cat): ?>
-                        <li><a href="/newspaper/category.php?slug=<?= $cat['slug'] ?>"><?= htmlspecialchars($cat['name']) ?></a></li>
+                        <li><a
+                                href="/newspaper/category.php?slug=<?= $cat['slug'] ?>"><?= htmlspecialchars($cat['name']) ?></a>
+                        </li>
                     <?php endforeach; ?>
                 </ul>
             </div>
@@ -45,9 +55,9 @@
             <div class="footer-col">
                 <h3>تواصل معنا</h3>
                 <ul class="footer-contact">
-                    <li><i class="fa-regular fa-envelope"></i> contact@newspaper.dz</li>
-                    <li><i class="fa-solid fa-mobile-screen-button"></i> +213 555 123 456</li>
-                    <li><i class="fa-solid fa-location-dot"></i> الجزائر العاصمة، حسين داي</li>
+                    <li><i class="fa-regular fa-envelope"></i> nazimdz2019@gmail.com</li>
+                    <li><i class="fa-solid fa-mobile-screen-button"></i> +213 782 258 693</li>
+                    <li><i class="fa-solid fa-location-dot"></i> قالمة، الجزائر </li>
                     <li><i class="fa-regular fa-clock"></i> على مدار الساعة</li>
                 </ul>
             </div>
@@ -67,13 +77,13 @@
 </button>
 
 <!-- JavaScript -->
-<script src="/newspaper/assets/js/main.js?v=2"></script>
+<script src="/newspaper/assets/js/main.js?v=3"></script>
 <?php if (isset($loadWeatherJS) && $loadWeatherJS): ?>
-<script src="/newspaper/assets/js/weather.js"></script>
+    <script src="/newspaper/assets/js/weather.js?v=2"></script>
 <?php endif; ?>
 <?php if (isset($loadCommentsJS) && $loadCommentsJS): ?>
-<script src="/newspaper/assets/js/comments.js"></script>
+    <script src="/newspaper/assets/js/comments.js"></script>
 <?php endif; ?>
 </body>
-</html>
 
+</html>

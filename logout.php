@@ -2,5 +2,5 @@
 session_start();
 $_SESSION = [];
 session_destroy();
-header('Location: /newspaper/');
+header('Location: /newspaper/login.php');
 exit;

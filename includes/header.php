@@ -32,8 +32,10 @@ $csrfToken = generateCSRF();
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <link rel="stylesheet" href="/newspaper/assets/css/style.css?v=7">
-    <link rel="stylesheet" href="/newspaper/assets/css/responsive.css">
+    <!-- Quill Core CSS -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.core.css" rel="stylesheet">
+    <link rel="stylesheet" href="/newspaper/assets/css/style.css?v=22">
+    <link rel="stylesheet" href="/newspaper/assets/css/responsive.css?v=3">
 </head>
 
 <body>
@@ -71,10 +73,14 @@ $csrfToken = generateCSRF();
                     </a>
                     <div class="header-actions">
                         <div class="header-socials">
-                            <a href="#" aria-label="فيسبوك" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i></a>
-                            <a href="#" aria-label="إكس" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i></a>
-                            <a href="#" aria-label="إنستغرام" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i></a>
-                            <a href="#" aria-label="يوتيوب" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i></a>
+                            <a href="https://www.facebook.com/EnnaharTv" aria-label="فيسبوك" target="_blank"
+                                rel="noopener"><i class="fa-brands fa-facebook-f"></i></a>
+                            <a href="https://x.com/ennaharonline" aria-label="إكس" target="_blank" rel="noopener"><i
+                                    class="fa-brands fa-x-twitter"></i></a>
+                            <a href="https://www.instagram.com/ennahar.tv/" aria-label="إنستغرام" target="_blank"
+                                rel="noopener"><i class="fa-brands fa-instagram"></i></a>
+                            <a href="https://www.youtube.com/@Ennahartvonline" aria-label="يوتيوب" target="_blank"
+                                rel="noopener"><i class="fa-brands fa-youtube"></i></a>
                         </div>
                         <button class="search-toggle" id="search-toggle" aria-label="بحث">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"

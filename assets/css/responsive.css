@@ -25,6 +25,30 @@
         font-size: 1.6rem;
     }
 
+    .carousel-card {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .carousel-image {
+        flex: 1 1 auto;
+        max-width: 100%;
+        width: 100%;
+        min-height: 320px;
+        max-height: 320px;
+    }
+
+    .carousel-body {
+        flex: 1 1 auto;
+        max-width: 100%;
+        width: 100%;
+        padding: 20px 24px;
+    }
+
+    .carousel-body h3 {
+        font-size: 1.15rem;
+    }
+
     .related-grid {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -76,7 +100,7 @@
         z-index: 200;
         transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         padding-top: 60px;
-        box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3);
     }
 
     .main-nav.open {
@@ -92,7 +116,7 @@
     .nav-link {
         padding: 14px 24px;
         font-size: 0.95rem;
-        border-bottom: 1px solid rgba(255,255,255,0.06);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .nav-link::after {
@@ -100,7 +124,7 @@
     }
 
     .nav-link.active {
-        background: rgba(255,255,255,0.08);
+        background: rgba(255, 255, 255, 0.08);
         border-right: 3px solid var(--accent);
     }
 
@@ -112,7 +136,7 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0,0,0,0.5);
+        background: rgba(0, 0, 0, 0.5);
         z-index: 190;
         backdrop-filter: blur(2px);
     }
@@ -125,6 +149,24 @@
     .featured-image {
         height: 300px;
     }
+
+    .carousel-image {
+        min-height: 180px;
+        max-height: 180px;
+    }
+
+    .carousel-body {
+        padding: 16px 18px;
+    }
+
+    .carousel-body h3 {
+        font-size: 1.05rem;
+    }
+
+    .carousel-body p {
+        display: none;
+    }
+
 
     .featured-overlay {
         padding: 20px;
@@ -233,7 +275,15 @@
 
     /* Weather */
     .weather-grid-full {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .weather-hero {
+        padding: 40px 16px 35px;
+    }
+
+    .weather-hero h1 {
+        font-size: 1.5rem;
     }
 
     /* Breaking bar */
@@ -298,11 +348,20 @@
 /* Small Mobile */
 @media (max-width: 480px) {
     .weather-grid-full {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    .weather-card .temp {
-        font-size: 1.8rem;
+    .wc-temp {
+        font-size: 2.2rem;
+    }
+
+    .weather-hero {
+        padding: 30px 12px 25px;
+        margin: -10px -10px 0;
+    }
+
+    .weather-hero h1 {
+        font-size: 1.3rem;
     }
 
     .featured-image {

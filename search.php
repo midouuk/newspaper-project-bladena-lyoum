@@ -5,17 +5,35 @@ require_once 'includes/header.php';
 
 $q = clean($_GET['q'] ?? '');
 $results = [];
+$totalResults = 0;
+$totalPages = 0;
+$page = max(1, (int)($_GET['page'] ?? 1));
+$perPage = 9;
+$offset = ($page - 1) * $perPage;
 
 if ($q) {
+    // إجمالي النتائج
+    $countStmt = $conn->prepare("
+        SELECT COUNT(*) FROM articles a
+        WHERE (a.title LIKE ? OR a.content LIKE ? OR a.summary LIKE ?)
+        AND a.status = 'published'
+    ");
+    $like = "%$q%";
+    $countStmt->bind_param('sss', $like, $like, $like);
+    $countStmt->execute();
+    $totalResults = $countStmt->get_result()->fetch_row()[0];
+    $totalPages = ceil($totalResults / $perPage);
+
+    // النتائج المرقّمة
     $stmt = $conn->prepare("
         SELECT a.*, c.name AS category_name, c.slug AS category_slug
         FROM articles a JOIN categories c ON a.category_id = c.id
         WHERE (a.title LIKE ? OR a.content LIKE ? OR a.summary LIKE ?)
         AND a.status = 'published'
-        ORDER BY a.published_at DESC LIMIT 20
+        ORDER BY a.published_at DESC
+        LIMIT ? OFFSET ?
     ");
-    $like = "%$q%";
-    $stmt->bind_param('sss', $like, $like, $like);
+    $stmt->bind_param('sssii', $like, $like, $like, $perPage, $offset);
     $stmt->execute();
     $results = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
@@ -32,7 +50,7 @@ if ($q) {
 
     <?php if ($q): ?>
     <div class="search-results-info">
-        <p>نتائج البحث عن: <strong>"<?= htmlspecialchars($q) ?>"</strong> — <span class="results-count"><?= count($results) ?> نتيجة</span></p>
+        <p>نتائج البحث عن: <strong>"<?= htmlspecialchars($q) ?>"</strong> — <span class="results-count"><?= $totalResults ?> نتيجة</span></p>
     </div>
     <?php endif; ?>
 
@@ -68,6 +86,21 @@ if ($q) {
         <h3>لا توجد نتائج</h3>
         <p>لم نجد نتائج مطابقة لبحثك. جرّب كلمات بحث مختلفة.</p>
     </div>
+    <?php endif; ?>
+
+    <!-- ترقيم الصفحات -->
+    <?php if ($totalPages > 1): ?>
+    <nav class="pagination">
+        <?php if ($page > 1): ?>
+            <a href="?q=<?= urlencode($q) ?>&page=<?= $page - 1 ?>" class="page-link">« السابق</a>
+        <?php endif; ?>
+        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+            <a href="?q=<?= urlencode($q) ?>&page=<?= $i ?>" class="page-link <?= $i === $page ? 'active' : '' ?>"><?= $i ?></a>
+        <?php endfor; ?>
+        <?php if ($page < $totalPages): ?>
+            <a href="?q=<?= urlencode($q) ?>&page=<?= $page + 1 ?>" class="page-link">التالي »</a>
+        <?php endif; ?>
+    </nav>
     <?php endif; ?>
 </main>
 

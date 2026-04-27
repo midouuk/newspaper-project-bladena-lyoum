@@ -12,17 +12,36 @@ $featured = $conn->query("
     ORDER BY a.published_at DESC LIMIT 1
 ")->fetch_assoc();
 
-// آخر المقا
+// الأكثر قراءة (للكاروسيل — أعلى 5)
+$trending = $conn->query("
+    SELECT a.*, c.name AS category_name, c.slug AS category_slug
+    FROM articles a JOIN categories c ON a.category_id = c.id
+    WHERE a.status = 'published'
+    ORDER BY a.views DESC LIMIT 5
+")->fetch_all(MYSQLI_ASSOC);
+
+// الأكثر قراءة (للشريط الجانبي)
+$mostRead = getMostRead(5);
+
+// ترقيم الصفحات
+$page = max(1, (int)($_GET['page'] ?? 1));
+$perPage = 9;
+$offset = ($page - 1) * $perPage;
+
 $featuredId = $featured ? $featured['id'] : 0;
+$totalArticles = $conn->query("
+    SELECT COUNT(*) FROM articles
+    WHERE status = 'published' AND id != $featuredId
+")->fetch_row()[0];
+$totalPages = ceil($totalArticles / $perPage);
+
 $articles = $conn->query("
     SELECT a.*, c.name AS category_name, c.slug AS category_slug
     FROM articles a JOIN categories c ON a.category_id = c.id
     WHERE a.status = 'published' AND a.id != $featuredId
-    ORDER BY a.published_at DESC LIMIT 8
+    ORDER BY a.published_at DESC
+    LIMIT $perPage OFFSET $offset
 ")->fetch_all(MYSQLI_ASSOC);
-
-// الأكثر قراءة
-$mostRead = getMostRead(5);
 ?>
 
 <main class="container main-content">
@@ -56,6 +75,56 @@ $mostRead = getMostRead(5);
     </section>
     <?php endif; ?>
 
+    <!-- كاروسيل الأكثر مشاهدة -->
+    <?php if (!empty($trending)): ?>
+    <section class="trending-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <span class="title-icon"><i class="fa-solid fa-fire"></i></span>
+                الأكثر مشاهدة
+            </h2>
+            <div class="section-line"></div>
+            <div class="carousel-controls">
+                <button class="carousel-btn carousel-prev" id="trending-prev" aria-label="السابق"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="carousel-btn carousel-next" id="trending-next" aria-label="التالي"><i class="fa-solid fa-chevron-left"></i></button>
+            </div>
+        </div>
+        <div class="trending-carousel" id="trending-carousel">
+            <div class="carousel-track" id="carousel-track">
+                <?php foreach ($trending as $i => $item): ?>
+                <article class="carousel-slide" data-index="<?= $i ?>">
+                    <a href="article.php?slug=<?= $item['slug'] ?>" class="carousel-card">
+                        <div class="carousel-image">
+                            <?php if ($item['image']): ?>
+                                <img src="<?= $item['image'] ?>" alt="<?= htmlspecialchars($item['title']) ?>" loading="lazy">
+                            <?php else: ?>
+                                <div class="card-placeholder"><span><i class="fa-regular fa-file-lines"></i></span></div>
+                            <?php endif; ?>
+                            <span class="carousel-rank"><?= $i + 1 ?></span>
+                            <span class="cat-badge"><?= htmlspecialchars($item['category_name']) ?></span>
+                        </div>
+                        <div class="carousel-body">
+                            <h3><?= htmlspecialchars($item['title']) ?></h3>
+                            <p><?= truncateText(htmlspecialchars($item['summary'] ?? ''), 120) ?></p>
+                            <div class="card-meta">
+                                <span><i class="fa-solid fa-pen-nib"></i> <?= htmlspecialchars($item['author']) ?></span>
+                                <span><i class="fa-regular fa-calendar-days"></i> <?= timeAgo($item['published_at']) ?></span>
+                                <span><i class="fa-regular fa-eye"></i> <?= number_format($item['views']) ?></span>
+                            </div>
+                        </div>
+                    </a>
+                </article>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <div class="carousel-dots" id="carousel-dots">
+            <?php foreach ($trending as $i => $item): ?>
+                <button class="carousel-dot <?= $i === 0 ? 'active' : '' ?>" data-index="<?= $i ?>" aria-label="الشريحة <?= $i + 1 ?>"></button>
+            <?php endforeach; ?>
+        </div>
+    </section>
+    <?php endif; ?>
+
     <div class="content-layout">
         <!-- المحتوى الرئيسي -->
         <div class="content-main">
@@ -68,8 +137,8 @@ $mostRead = getMostRead(5);
                     <div class="section-line"></div>
                 </div>
                 <div class="news-grid">
-                    <?php foreach ($articles as $index => $article): ?>
-                    <article class="news-card <?= $index === 0 ? 'hero-card' : '' ?>">
+                    <?php foreach ($articles as $article): ?>
+                    <article class="news-card">
                         <a href="article.php?slug=<?= $article['slug'] ?>">
                             <div class="card-image">
                                 <?php if ($article['image']): ?>
@@ -95,6 +164,21 @@ $mostRead = getMostRead(5);
                     </article>
                     <?php endforeach; ?>
                 </div>
+
+                <!-- ترقيم الصفحات -->
+                <?php if ($totalPages > 1): ?>
+                <nav class="pagination">
+                    <?php if ($page > 1): ?>
+                        <a href="?page=<?= $page - 1 ?>" class="page-link">« السابق</a>
+                    <?php endif; ?>
+                    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                        <a href="?page=<?= $i ?>" class="page-link <?= $i === $page ? 'active' : '' ?>"><?= $i ?></a>
+                    <?php endfor; ?>
+                    <?php if ($page < $totalPages): ?>
+                        <a href="?page=<?= $page + 1 ?>" class="page-link">التالي »</a>
+                    <?php endif; ?>
+                </nav>
+                <?php endif; ?>
             </section>
         </div>
 
