@@ -73,11 +73,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <form method="POST" class="login-form">
                 <div class="form-group">
-                    <label for="username">اسم المستخدم أو البريد الإلكتروني</label>
+
                     <div class="input-icon">
                         <span><i class="fa-regular fa-user"></i></span>
-                        <input type="text" name="username" id="username"
-                            placeholder="أدخل اسم المستخدم أو البريد الإلكتروني" required autofocus>
+                        <input type="text" name="username" id="username" placeholder="أدخل اسم المستخدم أو البريد الإلكتروني"
+                            required autofocus>
                     </div>
                 </div>
                 <div class="form-group">
