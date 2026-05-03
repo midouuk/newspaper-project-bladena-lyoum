@@ -34,7 +34,7 @@ $csrfToken = generateCSRF();
 
     <!-- Quill Core CSS -->
     <link href="https://cdn.quilljs.com/1.3.6/quill.core.css" rel="stylesheet">
-    <link rel="stylesheet" href="/newspaper/assets/css/style.css?v=22">
+    <link rel="stylesheet" href="/newspaper/assets/css/style.css?v=24">
     <link rel="stylesheet" href="/newspaper/assets/css/responsive.css?v=3">
 </head>
 

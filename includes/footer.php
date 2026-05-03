@@ -56,7 +56,11 @@
                 <h3>تواصل معنا</h3>
                 <ul class="footer-contact">
                     <li><i class="fa-regular fa-envelope"></i> nazimdz2019@gmail.com</li>
-                    <li><i class="fa-solid fa-mobile-screen-button"></i> +213 782 258 693</li>
+                    <li><i class="fa-regular fa-envelope"></i> yahiabara91@gmail.com</li>
+                    <li><i class="fa-regular fa-envelope"></i> midoukhalla50@gmail.com</li>
+                    <li><i class="fa-regular fa-envelope"></i> abdenourounas@gmail.com</li>
+                    <li><i class="fa-solid fa-mobile-screen-button"></i> <bdi>+213 782 258 693</bdi></li>
+                    <li><i class="fa-solid fa-mobile-screen-button"></i> <bdi>+213 559 444 027</bdi></li>
                     <li><i class="fa-solid fa-location-dot"></i> قالمة، الجزائر </li>
                     <li><i class="fa-regular fa-clock"></i> على مدار الساعة</li>
                 </ul>
