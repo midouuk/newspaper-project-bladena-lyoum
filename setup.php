@@ -8,7 +8,7 @@
 require_once 'includes/db.php';
 
 echo "<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'>";
-echo "<h1 style='font-family:sans-serif; direction:rtl;'><i class='fa-regular fa-newspaper'></i> إعداد جريدة الجزائر اليوم</h1>";
+echo "<h1 style='font-family:sans-serif; direction:rtl;'><i class='fa-regular fa-newspaper'></i> إعداد جريدة بلادنا اليوم</h1>";
 echo "<div style='font-family:sans-serif; direction:rtl; max-width:600px; margin:20px auto; padding:20px;'>";
 
 // تحديث كلمة المرور

@@ -16,7 +16,7 @@ $is_admin = isset($_SESSION['admin_role']) && $_SESSION['admin_role'] === 'admin
 <aside class="admin-sidebar" id="admin-sidebar">
     <div class="sidebar-header">
         <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
-        <span class="sidebar-title">الجزائر اليوم</span>
+        <span class="sidebar-title">بلادنا اليوم</span>
     </div>
     <nav class="sidebar-nav">
 

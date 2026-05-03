@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول | الجزائر اليوم</title>
+    <title>تسجيل الدخول | بلادنا اليوم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="login-box">
             <div class="login-header">
                 <div class="login-logo"><i class="fa-regular fa-newspaper"></i></div>
-                <h1>الجزائر اليوم</h1>
+                <h1>بلادنا اليوم</h1>
                 <p>تسجيل دخول لوحة الإدارة</p>
             </div>
 
