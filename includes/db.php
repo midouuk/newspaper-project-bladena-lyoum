@@ -1,26 +1,11 @@
 <?php
+// Create a new MySQLi connection object
+$conn = new mysqli('localhost', 'root', '', 'newspaper_db');
 
-/**
-الاتصال بقاعدة البيانات
-Database Connection*/
-
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_NAME', 'newspaper_db');
-
-// إنشاء الاتصال
-$conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-$conn->query("SET time_zone = '+01:00'");
-
-// التحقق من الاتصال
+// Check if the connection was successful; terminate if it failed
 if ($conn->connect_error) {
-    die("خطأ في الاتصال: " . $conn->connect_error);
+    die("Connection failed: " . $conn->connect_error);
 }
 
-// الترميز
+// Set the character encoding to UTF-8 to support Arabic text
 $conn->set_charset('utf8mb4');
-
-
-// المنطقة الزمنية
-date_default_timezone_set('Africa/Algiers');

@@ -1,31 +1,34 @@
 <?php
+// Page configuration
 $pageTitle = 'البحث';
 $currentPage = 'search';
 require_once 'includes/header.php';
 
+// Get and sanitize the search query from the URL
 $q = clean($_GET['q'] ?? '');
 $results = [];
 $totalResults = 0;
 $totalPages = 0;
+
+// Pagination setup
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 9;
 $offset = ($page - 1) * $perPage;
 
+// Only perform search if a query was provided
 if ($q) {
-    // إجمالي النتائج
-    $countStmt = $conn->prepare("
+        $countStmt = $conn->prepare("
         SELECT COUNT(*) FROM articles a
         WHERE (a.title LIKE ? OR a.content LIKE ? OR a.summary LIKE ?)
         AND a.status = 'published'
     ");
-    $like = "%$q%";
+    $like = "%$q%"; // Wrap query in % wildcards for partial matching
     $countStmt->bind_param('sss', $like, $like, $like);
     $countStmt->execute();
     $totalResults = $countStmt->get_result()->fetch_row()[0];
     $totalPages = ceil($totalResults / $perPage);
 
-    // النتائج المرقّمة
-    $stmt = $conn->prepare("
+        $stmt = $conn->prepare("
         SELECT a.*, c.name AS category_name, c.slug AS category_slug
         FROM articles a JOIN categories c ON a.category_id = c.id
         WHERE (a.title LIKE ? OR a.content LIKE ? OR a.summary LIKE ?)
@@ -40,20 +43,24 @@ if ($q) {
 ?>
 
 <main class="container">
+    <!-- Search page header with search form -->
     <div class="search-page-header">
         <h1 class="page-title"><i class="fa-solid fa-magnifying-glass"></i> البحث في الأخبار</h1>
         <form action="search.php" method="GET" class="search-page-form">
+            <!-- Search input (pre-filled with current query, auto-focused) -->
             <input type="text" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="اكتب كلمة البحث..." autofocus>
             <button type="submit">بحث</button>
         </form>
     </div>
 
+    <!-- Display search results summary (only if a query was made) -->
     <?php if ($q): ?>
     <div class="search-results-info">
         <p>نتائج البحث عن: <strong>"<?= htmlspecialchars($q) ?>"</strong> — <span class="results-count"><?= $totalResults ?> نتيجة</span></p>
     </div>
     <?php endif; ?>
 
+    <!-- Search results displayed as news cards (same component as homepage) -->
     <div class="news-grid">
         <?php foreach ($results as $article): ?>
         <article class="news-card">
@@ -80,6 +87,7 @@ if ($q) {
         <?php endforeach; ?>
     </div>
 
+    <!-- "No results" message when search returns empty -->
     <?php if ($q && empty($results)): ?>
     <div class="no-results-box">
         <span class="no-results-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
@@ -88,7 +96,7 @@ if ($q) {
     </div>
     <?php endif; ?>
 
-    <!-- ترقيم الصفحات -->
+    <!-- Pagination links for search results -->
     <?php if ($totalPages > 1): ?>
     <nav class="pagination">
         <?php if ($page > 1): ?>

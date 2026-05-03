@@ -3,6 +3,8 @@
    Enhanced Edition
    ============================================= */
 
+/* Admin design tokens. Sidebar width is shared with .admin-main so the fixed drawer
+   and content column remain aligned. */
 :root {
     --admin-sidebar-w: 260px;
     --admin-bg: #f0f2f5;
@@ -29,6 +31,7 @@
     --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
 }
 
+/* Admin dark mode swaps tokens at the root so existing component selectors keep working. */
 [data-theme="dark"] {
     --admin-bg: #0b1120;
     --admin-sidebar-bg: #070b14;
@@ -355,12 +358,14 @@ img {
 }
 
 /* ── Admin Layout ── */
+/* Flex shell lets the fixed sidebar and scrollable content column share the viewport. */
 .admin-layout {
     display: flex;
     min-height: 100vh;
 }
 
-/* ── Sidebar ── */
+/* Sidebar stays fixed so admin navigation is always reachable during long table/form pages. */
+/* Fixed sidebar: .admin-main offsets itself with the same --admin-sidebar-w token. */
 .admin-sidebar {
     width: var(--admin-sidebar-w);
     background: linear-gradient(180deg, #1e2128 0%, var(--admin-sidebar-bg) 100%);
@@ -383,6 +388,7 @@ img {
     position: relative;
 }
 
+/* Header decoration is drawn with a pseudo-element so markup stays clean. */
 .sidebar-header::after {
     content: '';
     position: absolute;
@@ -434,6 +440,7 @@ img {
     color: var(--accent);
 }
 
+/* Active state mirrors the PHP current-page logic in admin/includes/sidebar.php. */
 .nav-item.active {
     color: white;
     background: linear-gradient(135deg, rgba(212, 160, 23, 0.15), rgba(212, 160, 23, 0.05));
@@ -451,6 +458,7 @@ img {
     transition: var(--transition);
 }
 
+/* Badge counts come from pending comments/writers queries and should stay compact. */
 .nav-badge {
     margin-right: auto;
     background: var(--red);
@@ -494,6 +502,7 @@ img {
 }
 
 /* ── Main Content ── */
+/* min-width: 0 prevents wide tables/forms from forcing the flex child past the viewport. */
 .admin-main {
     flex: 1;
     margin-right: var(--admin-sidebar-w);
@@ -510,6 +519,7 @@ img {
     margin-bottom: 28px;
 }
 
+/* Header title uses margin-left:auto because the UI is RTL and action controls sit opposite. */
 .admin-header h1 {
     font-size: 1.4rem;
     font-weight: 700;
@@ -530,6 +540,7 @@ img {
     border-radius: 20px;
 }
 
+/* Hidden on desktop; responsive admin breakpoint displays this as the sidebar opener. */
 .sidebar-toggle {
     display: none;
     background: none;
@@ -541,7 +552,7 @@ img {
     color: var(--text);
 }
 
-/* Quick Actions */
+/* Quick actions stay outside dashboard cards so repeated admin tasks are reachable first. */
 .quick-actions {
     display: flex;
     gap: 12px;
@@ -600,6 +611,7 @@ img {
 }
 
 /* ── Stats Grid ── */
+/* Four equal cards are used on desktop dashboard; responsive rules reduce the columns. */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -607,6 +619,7 @@ img {
     margin-bottom: 30px;
 }
 
+/* Each stat card owns its accent strip through modifier classes like .stat-primary. */
 .stat-card {
     background: var(--admin-card);
     border-radius: var(--radius);
@@ -621,6 +634,7 @@ img {
     overflow: hidden;
 }
 
+/* Accent strip is separated from card content so numbers stay aligned. */
 .stat-card::before {
     content: '';
     position: absolute;
@@ -651,6 +665,7 @@ img {
     box-shadow: var(--shadow-lg);
 }
 
+/* Icon color intentionally repeats the strip color for fast dashboard scanning. */
 .stat-icon {
     font-size: 1.6rem;
     width: 56px;
@@ -696,6 +711,7 @@ img {
 }
 
 /* ── Dashboard Grid ── */
+/* Dashboard cards are two columns until the 1024px breakpoint makes them stack. */
 .dashboard-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -710,6 +726,7 @@ img {
     overflow: hidden;
 }
 
+/* Card header is shared by dashboard lists and admin table/form surfaces. */
 .card-header {
     display: flex;
     align-items: center;
@@ -749,6 +766,7 @@ img {
 }
 
 /* ── Admin Table ── */
+/* Horizontal overflow keeps wide admin tables usable instead of shrinking columns too far. */
 .table-responsive {
     overflow-x: auto;
 }
@@ -758,6 +776,7 @@ img {
     border-collapse: collapse;
 }
 
+/* Header cells avoid wrapping so sort/action columns remain visually stable. */
 .admin-table th {
     background: linear-gradient(135deg, var(--admin-bg), rgba(240, 242, 245, 0.6));
     padding: 12px 16px;
@@ -769,19 +788,18 @@ img {
     border-bottom: 2px solid var(--border);
 }
 
-/* Center all table columns by default */
+/* Center utility columns by default; title cells opt back into right alignment below. */
 .admin-table th,
 .admin-table td {
     text-align: center;
     vertical-align: middle;
 }
 
-/* Right-align the title column header */
+/* Article titles need scan-friendly RTL alignment while action/status columns remain centered. */
 .admin-table th.title-col {
     text-align: right;
 }
 
-/* Right-align the title cell content (the div) */
 .article-title-cell {
     text-align: right;
 }
@@ -801,6 +819,7 @@ img {
     background: rgba(244, 246, 249, 0.5);
 }
 
+/* Row hover is intentionally subtle because tables are dense admin work surfaces. */
 .admin-table tbody tr:hover {
     background: rgba(26, 58, 92, 0.03);
 }
@@ -826,6 +845,7 @@ img {
 }
 
 /* Status Badges */
+/* Status classes map directly to article/comment/writer workflow states from PHP. */
 .status-badge {
     display: inline-block;
     padding: 4px 12px;
@@ -860,12 +880,14 @@ img {
 }
 
 /* Action Buttons */
+/* Action buttons appear in dense rows, so whitespace is locked with white-space: nowrap. */
 .action-buttons {
     display: flex;
     gap: 6px;
     justify-content: center;
 }
 
+/* Shared small-button base for edit/delete/view/approve/reject actions. */
 .btn-sm {
     display: inline-flex;
     align-items: center;
@@ -956,10 +978,12 @@ img {
 }
 
 /* ── Admin Form ── */
+/* Main/sidebar form grid separates article content from publishing metadata and upload controls. */
 .admin-form {
     margin-bottom: 30px;
 }
 
+/* The right column stays fixed-width so upload and publish controls remain predictable. */
 .form-grid {
     display: grid;
     grid-template-columns: 1fr 320px;
@@ -974,6 +998,7 @@ img {
     gap: 0;
 }
 
+/* Form cards are stacked panels; margin-bottom creates separation without nesting cards. */
 .form-card {
     background: var(--admin-card);
     border-radius: var(--radius);
@@ -1011,6 +1036,7 @@ img {
     color: var(--red);
 }
 
+/* Inputs use 2px borders so focus states stay visible in both light and dark themes. */
 .form-group input,
 .form-group textarea,
 .form-group select {
@@ -1052,6 +1078,7 @@ img {
     margin-top: 8px;
 }
 
+/* Checkbox rows are padded because they are used as click targets, not just labels. */
 .check-label {
     display: flex;
     align-items: center;
@@ -1074,6 +1101,7 @@ img {
 }
 
 /* Image Upload */
+/* Upload label is styled as the visible drop/select surface for the hidden file input. */
 .image-upload {
     position: relative;
 }
@@ -1107,6 +1135,7 @@ img {
     font-size: 0.75rem;
 }
 
+/* Preview images are full width to match the eventual article card/cover aspect constraints. */
 .image-preview img {
     width: 100%;
     border-radius: var(--radius-sm);
@@ -1128,6 +1157,7 @@ img {
     color: var(--text-muted);
 }
 
+/* Publish button spans the sidebar so the primary submit action is impossible to miss. */
 .btn-publish {
     width: 100%;
     padding: 14px;
@@ -1169,6 +1199,7 @@ img {
 }
 
 /* ── Alert ── */
+/* Alert markup is reused by server-rendered responses and admin.js auto-dismiss behavior. */
 .alert {
     padding: 14px 20px;
     border-radius: var(--radius-sm);
@@ -1207,6 +1238,7 @@ img {
 }
 
 /* ── Mini Comment (Dashboard) ── */
+/* Dashboard mini comments are compact summaries; the full moderation view has larger cards below. */
 .mini-comment {
     padding: 14px 0;
     border-bottom: 1px solid var(--border);
@@ -1249,12 +1281,14 @@ img {
 }
 
 /* ── Comments Admin ── */
+/* Moderation cards use border-right as the status signal to align with RTL reading direction. */
 .comments-admin-list {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
+/* Each card border changes by status class, so moderation state is visible at a glance. */
 .comment-admin-card {
     background: var(--admin-card);
     border-radius: var(--radius);
@@ -1281,6 +1315,7 @@ img {
     border-right-color: var(--red);
 }
 
+/* Header splits commenter identity from status/action metadata but wraps on small screens. */
 .comment-admin-header {
     display: flex;
     align-items: center;
@@ -1346,6 +1381,7 @@ img {
     margin-bottom: 10px;
 }
 
+/* Action strip is separated from the comment body so moderation controls are easy to find. */
 .comment-admin-actions {
     display: flex;
     gap: 8px;
@@ -1447,7 +1483,7 @@ img {
     }
 }
 
-/* ── Bulk Actions ── */
+/* Bulk action bar appears only when JS detects selected rows, then sticks above long tables. */
 .bulk-bar {
     display: flex;
     align-items: center;
@@ -1478,6 +1514,7 @@ img {
     color: var(--admin-text);
 }
 
+/* Count pill mirrors JS selection state and should remain visually quieter than action buttons. */
 .bulk-count {
     font-size: 0.85rem;
     color: var(--admin-muted);
@@ -1504,6 +1541,7 @@ img {
     font-size: 0.82rem;
 }
 
+/* Bulk checkboxes use accent-color so native controls match the admin palette. */
 .bulk-checkbox {
     width: 16px;
     height: 16px;
@@ -1511,7 +1549,8 @@ img {
     accent-color: var(--admin-accent, #1a3a5c);
 }
 
-/* ── Custom Confirm Modal ── */
+/* Shared confirmation modal built by admin.js for destructive actions and writer rejection. */
+/* Starts hidden; admin.js adds .show after insertion so opacity/scale transition can run. */
 .custom-modal-overlay {
     position: fixed;
     top: 0;
@@ -1534,6 +1573,7 @@ img {
     visibility: visible;
 }
 
+/* The box begins slightly lowered/scaled, then .show animates it into place. */
 .custom-modal-box {
     background: var(--admin-card);
     padding: 30px 24px;
@@ -1602,6 +1642,7 @@ img {
 }
 
 /* ── Quill Editor Styles ── */
+/* Quill ships with its own Snow theme, so !important is used only where library selectors win. */
 .ql-toolbar.ql-snow {
     border: 2px solid var(--border) !important;
     border-bottom: none !important;
@@ -1628,6 +1669,7 @@ img {
     box-shadow: 0 0 0 3px rgba(26, 58, 92, 0.08) !important;
 }
 
+/* The editor is tall enough for article writing without forcing the whole form below the fold. */
 .ql-editor {
     min-height: 400px;
     font-family: var(--font);
@@ -1644,6 +1686,7 @@ img {
     list-style-position: outside !important;
 }
 
+/* Quill injects pseudo-markers for lists; hiding them lets native RTL markers render consistently. */
 .ql-editor li::before {
     display: none !important;
 }
@@ -1661,7 +1704,7 @@ img {
     font-style: normal !important;
 }
 
-/* RTL Toolbar Fixes & Translations */
+/* Quill's default Snow theme is LTR, so these overrides keep dropdown arrows and labels usable. */
 [dir="rtl"] .ql-snow .ql-picker-label {
     padding-right: 22px !important;
     /* Space for arrow on the right */
@@ -1678,7 +1721,7 @@ img {
     left: auto !important;
 }
 
-/* Translate 'Normal' and 'Heading' */
+/* Replace Quill's generated picker labels with Arabic text without modifying the library files. */
 [dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-label::before,
 [dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-item::before {
     content: 'عادي' !important;
@@ -1705,6 +1748,7 @@ img {
 }
 
 /* Dark mode adjustments */
+/* These target Quill's internal SVG/icon classes so toolbar controls stay visible in dark mode. */
 [data-theme="dark"] .ql-toolbar.ql-snow,
 [data-theme="dark"] .ql-container.ql-snow {
     border-color: #334155 !important;

@@ -4,6 +4,8 @@
    ============================================= */
 
 /* ── Variables ── */
+/* Design tokens used by public pages and shared widgets.
+   Prefer updating these before introducing one-off colors, spacing, or font stacks. */
 :root {
     --primary: #1a3a5c;
     --primary-light: #2d5f8a;
@@ -37,6 +39,9 @@
     --focus-ring: 0 0 0 3px rgba(26, 58, 92, 0.15);
 }
 
+/* Dark theme overrides using a data attribute selector [data-theme="dark"].
+   This approach is more robust than toggling a class on the body,
+   allowing strict CSS specificity and easier JS state management. */
 [data-theme="dark"] {
     --bg: #0b1120;
     --bg-card: #141c2f;
@@ -122,6 +127,11 @@ body {
     transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
 }
 
+/*
+    The transition applies smooth color fading globally.
+    body.theme-transition is dynamically added via JavaScript during the toggle
+    to avoid heavy transition overhead on every element permanently.
+*/
 body.theme-transition * {
     transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease !important;
 }
@@ -157,6 +167,9 @@ ol {
 }
 
 /* ── Reading Progress Bar ── */
+/* Reading Progress Bar:
+   The width of this pseudo-element is manipulated in JS via element.style.width.
+   The linear-gradient creates a dynamic visual effect that fills as you scroll. */
 .reading-progress {
     position: fixed;
     top: 0;
@@ -298,6 +311,8 @@ ol {
     font-size: 0.55rem;
 }
 
+/* @keyframes defines a reusable animation sequence.
+   This one scrolls the breaking news text horizontally on loop. */
 @keyframes ticker-scroll {
     0% {
         transform: translateX(0);
@@ -309,6 +324,8 @@ ol {
 }
 
 /* ── Site Header Wrap (sticky unit) ── */
+/* position: sticky keeps the header fixed at top once you scroll past it,
+   unlike position: fixed, it still flows in the document normally */
 .site-header-wrap {
     position: sticky;
     top: 0;
@@ -323,10 +340,10 @@ ol {
 /* ── Site Header ── */
 .site-header {
     background: rgba(255, 255, 255, 0.85);
-    /* Slightly more transparent */
     border-bottom: none;
+    /* backdrop-filter: blur() creates a frosted glass effect by blurring content behind this element */
     backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px); /* Safari support */
     position: relative;
     z-index: 2;
 }
@@ -433,6 +450,7 @@ ol {
     border-color: var(--primary);
 }
 
+/* Hidden by default on desktop; responsive.css turns this into the mobile drawer trigger. */
 /* Mobile Menu Toggle */
 .mobile-menu-toggle {
     display: none;
@@ -457,6 +475,8 @@ ol {
     transition: var(--transition);
 }
 
+/* Header search is absolutely positioned under .site-header, so it opens without
+   pushing the navigation or article content down the page. */
 /* Search Overlay */
 .search-overlay {
     display: none;
@@ -495,6 +515,7 @@ ol {
     gap: 10px;
 }
 
+/* The overlay search uses the same RTL direction as page forms to match Arabic input flow. */
 .search-form-overlay input {
     flex: 1;
     padding: 12px 18px;
@@ -554,6 +575,8 @@ ol {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
+/* Horizontal scrolling keeps long category lists usable on medium screens before
+   the full off-canvas mobile menu takes over. */
 .nav-list {
     display: flex;
     align-items: center;
@@ -578,6 +601,8 @@ ol {
     letter-spacing: 0.2px;
 }
 
+/* Active and hover states share the same underline so server-rendered current-page
+   state looks identical to pointer interaction. */
 .nav-link::after {
     content: '';
     position: absolute;
@@ -652,7 +677,7 @@ ol {
     margin-top: 16px;
 }
 
-/* WITH */
+/* The carousel viewport clips neighboring slides while JS moves .carousel-track. */
 .trending-carousel {
     overflow: hidden;
     border-radius: var(--radius-lg);
@@ -690,7 +715,7 @@ ol {
     box-shadow: var(--shadow-lg);
 }
 
-/* WITH */
+/* Fixed media height keeps the carousel stable as articles with different image ratios rotate. */
 .carousel-image {
     flex: 1;
     position: relative;
@@ -704,7 +729,7 @@ ol {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* crops to fill, never distorts */
+    /* Crop to fill the fixed carousel frame without distorting uploaded images. */
     display: block;
     transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -738,11 +763,10 @@ ol {
     box-shadow: 0 4px 12px rgba(212, 160, 23, 0.3);
 }
 
-/* ADD these two properties to .carousel-body */
+/* min-width: 0 lets the clamped title and summary shrink inside the flex row. */
 .carousel-body {
     flex: 1;
     min-width: 0;
-    /* ← THIS is what prevents flex text overflow */
     overflow: hidden;
     padding: 28px 32px;
     display: flex;
@@ -808,6 +832,7 @@ ol {
 }
 
 /* ── Featured Article ── */
+/* The lead story is image-first: text is anchored in the gradient overlay below. */
 .featured-section {
     margin-bottom: 36px;
 }
@@ -819,6 +844,8 @@ ol {
     position: relative;
 }
 
+/* Fixed height gives the homepage a strong first viewport and prevents layout jumps
+   when uploaded featured images have inconsistent dimensions. */
 .featured-image {
     position: relative;
     height: 480px;
@@ -837,6 +864,7 @@ ol {
     transform: scale(1.04);
 }
 
+/* Fallback used when an article has no image, matching the same visual weight as a photo. */
 .featured-placeholder {
     width: 100%;
     height: 100%;
@@ -848,6 +876,7 @@ ol {
     color: rgba(255, 255, 255, 0.15);
 }
 
+/* Dark-to-transparent gradient protects Arabic headlines over busy uploaded photos. */
 .featured-overlay {
     position: absolute;
     bottom: 0;
@@ -892,6 +921,7 @@ ol {
 }
 
 /* ── Category Badge ── */
+/* Category badges are reused across carousel, cards, article pages, and related links. */
 .cat-badge {
     display: inline-block;
     background: var(--accent);
@@ -915,6 +945,8 @@ ol {
 }
 
 /* ── Content Layout ── */
+/* CSS Grid: creates a two-column layout with the main content taking all remaining space (1fr)
+   and the sidebar fixed at 320px width */
 .content-layout {
     display: grid;
     grid-template-columns: 1fr 320px;
@@ -923,6 +955,7 @@ ol {
 }
 
 /* ── Section Block ── */
+/* Section headers pair a fixed title with a flexible rule so Arabic headings stay compact. */
 .section-header {
     display: flex;
     align-items: center;
@@ -943,6 +976,8 @@ ol {
     padding-bottom: 10px;
 }
 
+/* Decorative underline belongs to the heading, not the full rule, so it remains visible
+   when the section line is hidden or compressed. */
 .section-title::after {
     content: '';
     position: absolute;
@@ -966,12 +1001,14 @@ ol {
 }
 
 /* ── News Grid ── */
+/* auto-fill makes the home/category/search card grid adapt without extra breakpoints. */
 .news-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 24px;
 }
 
+/* Cards are intentionally self-contained because the same markup appears on multiple pages. */
 .news-card {
     background: var(--bg-card);
     border-radius: var(--radius);
@@ -989,11 +1026,13 @@ ol {
 }
 
 /* ── Hero Editorial Card ── */
+/* The first article in a list can span the full grid to create editorial hierarchy. */
 .news-card.hero-card {
     grid-column: 1 / -1;
 }
 
 @media (min-width: 900px) {
+    /* On wider screens the hero card becomes a split media/text treatment. */
     .news-card.hero-card>a {
         display: flex;
         flex-direction: row;
@@ -1029,6 +1068,7 @@ ol {
     }
 }
 
+/* Card images use a hard height so every card row aligns even with mixed upload ratios. */
 .card-image {
     position: relative;
     height: 200px;
@@ -1036,6 +1076,7 @@ ol {
     background: var(--bg);
 }
 
+/* Subtle overlay appears only on hover, giving photos depth without reducing readability. */
 .card-image::after {
     content: '';
     position: absolute;
@@ -1086,6 +1127,7 @@ ol {
     padding: 18px 20px;
 }
 
+/* Title and summary clamps protect card height when article text is long. */
 .card-body h3 {
     font-family: var(--font-heading);
     font-size: 1rem;
@@ -1140,6 +1182,7 @@ ol {
     transform: translateX(-4px);
 }
 
+/* Metadata can wrap because author/date/view combinations vary by template. */
 .card-meta {
     display: flex;
     flex-wrap: wrap;
@@ -1162,11 +1205,13 @@ ol {
 }
 
 /* ── Sidebar ── */
+/* Sticky sidebar starts below the sticky header stack to avoid covering navigation. */
 .sidebar {
     position: sticky;
     top: 140px;
 }
 
+/* Sidebar widgets share the same surface treatment as cards but remain visually quieter. */
 .sidebar-widget {
     background: var(--bg-card);
     border-radius: var(--radius);
@@ -1192,6 +1237,7 @@ ol {
 }
 
 /* Most Read */
+/* Ranked stories reserve a fixed number column so titles line up cleanly. */
 .most-read-list {
     display: flex;
     flex-direction: column;
@@ -1216,6 +1262,7 @@ ol {
     padding-top: 0;
 }
 
+/* The rank badge is fixed-size so double-digit ranks do not push titles around. */
 .read-rank {
     width: 30px;
     height: 30px;
@@ -1256,6 +1303,7 @@ ol {
 }
 
 /* Category Tags */
+/* Tags wrap freely because the category count can change from the database. */
 .category-tags {
     display: flex;
     flex-wrap: wrap;
@@ -1286,6 +1334,7 @@ ol {
 }
 
 /* Breadcrumb */
+/* Breadcrumbs wrap but the current item truncates, which keeps long article titles tidy. */
 .breadcrumb {
     display: flex;
     align-items: center;
@@ -1313,6 +1362,7 @@ ol {
     font-size: 0.9em;
 }
 
+/* Current breadcrumb item can shrink inside the flex row without forcing overflow. */
 .breadcrumb-current {
     color: var(--primary);
     font-weight: 600;
@@ -1324,6 +1374,7 @@ ol {
 }
 
 /* Article Layout */
+/* Narrow article measure improves Arabic reading comfort compared with the full page width. */
 .article-layout {
     max-width: 780px;
     margin: 0 auto;
@@ -1344,6 +1395,7 @@ ol {
     margin: 14px 0 20px;
 }
 
+/* Article metadata is split between author details and computed stats; flex-wrap keeps it safe. */
 .article-meta {
     display: flex;
     align-items: center;
@@ -1420,6 +1472,7 @@ ol {
 }
 
 /* Article Summary */
+/* Summary block acts as a standfirst and uses a right border to respect RTL reading direction. */
 .article-summary {
     background: linear-gradient(135deg, var(--bg) 0%, rgba(26, 58, 92, 0.04) 100%);
     padding: 20px 24px;
@@ -1433,6 +1486,7 @@ ol {
 }
 
 /* Article Content */
+/* Quill outputs rich HTML, so these rules normalize generated paragraphs, lists, links, and images. */
 .article-content {
     font-size: 1.05rem;
     line-height: 2;
@@ -1448,10 +1502,12 @@ ol {
     border-radius: var(--radius);
 }
 
+/* Center paragraphs that contain an uploaded image from the Quill editor. */
 .article-content p:has(img) {
     text-align: center;
 }
 
+/* Keep browser list markers instead of Quill pseudo-markers so nested RTL lists stay aligned. */
 .article-content ul,
 .article-content ol {
     padding-right: 2em;
@@ -1479,7 +1535,7 @@ ol {
     display: list-item;
 }
 
-/* Quill uses these specific classes for nested lists */
+/* Quill uses these specific indent classes for nested lists saved from the admin editor. */
 .article-content .ql-indent-1 {
     padding-right: 3em;
 }
@@ -1510,6 +1566,7 @@ ol {
 }
 
 /* Share Section */
+/* Social share links are a compact grid on desktop and collapse in responsive.css. */
 .share-section {
     background: var(--bg);
     padding: 24px;
@@ -1591,6 +1648,7 @@ ol {
 }
 
 /* Related Articles */
+/* Related cards are intentionally smaller than main news cards to keep the article page focused. */
 .related-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1661,6 +1719,7 @@ ol {
 }
 
 /* Comment Form */
+/* Public comment form is styled as a section inside the article flow, not a separate modal. */
 .comment-form {
     background: var(--bg);
     padding: 24px;
@@ -1679,6 +1738,7 @@ ol {
     gap: 8px;
 }
 
+/* Two-column identity fields become one column on mobile in responsive.css. */
 .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1697,6 +1757,7 @@ ol {
     margin-bottom: 6px;
 }
 
+/* Shared form controls here affect comments, search/auth pages, and public widgets. */
 .form-group input,
 .form-group textarea,
 .form-group select {
@@ -1732,6 +1793,7 @@ ol {
 }
 
 /* Star Rating */
+/* Star labels behave as the visible control while hidden radios keep the value accessible to JS. */
 .rating-select {
     display: flex;
     align-items: center;
@@ -1745,12 +1807,14 @@ ol {
     color: var(--text);
 }
 
+/* row-reverse makes the pure-CSS sibling selector fill stars in the visual RTL order. */
 .stars-input {
     display: flex;
     flex-direction: row-reverse;
     gap: 4px;
 }
 
+/* Inputs are hidden because labels provide the clickable star surface. */
 .stars-input input {
     display: none;
 }
@@ -1794,6 +1858,8 @@ ol {
 }
 
 /* Comment Cards */
+/* New AJAX comments are inserted into this list before moderation, so the card style supports
+   both persisted comments and the temporary pending state. */
 .comments-list {
     display: flex;
     flex-direction: column;
@@ -1821,6 +1887,7 @@ ol {
     margin-bottom: 12px;
 }
 
+/* Avatar uses the commenter initial generated in PHP/JS, so fixed dimensions prevent shifting. */
 .commenter-avatar {
     width: 40px;
     height: 40px;
@@ -2115,7 +2182,8 @@ ol {
     font-size: 0.95rem;
 }
 
-/* Full Page Grid */
+/* Full Page Grid
+   auto-fit lets the weather page fill wide screens while collapsing cleanly on tablets. */
 .weather-grid-full {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -2127,7 +2195,7 @@ ol {
    Premium Weather – Refined Design
    ============================================= */
 
-/* بطاقات الصفحة الكاملة */
+/* Full-page weather cards: the gradient is set inline from weather.js per city temperature. */
 .weather-card-full {
     border-radius: 24px;
     position: relative;
@@ -2259,7 +2327,7 @@ ol {
     overflow: hidden;
 }
 
-/* لون الشريط يمثل الحرارة: برتقالي-أحمر دافئ -> FIXED TO BLUE YELLOW RED */
+/* Forecast bars use the same cold-to-hot scale in full cards and the homepage mini widget. */
 .bar-fill {
     position: absolute;
     top: 0;
@@ -2275,7 +2343,7 @@ ol {
     text-align: left;
 }
 
-/* ---------- الويدجت الجانبي (الصفحة الرئيسية) ---------- */
+/* Homepage weather widget: compact version of the full weather page cards. */
 .weather-mini {
     display: flex;
     flex-direction: column;
@@ -2292,7 +2360,7 @@ ol {
     transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-/* Animation classes for city switching */
+/* weather.js applies these classes while swapping the selected city in the mini widget. */
 .card-switching-out {
     opacity: 0;
     transform: translateY(-10px) scale(0.98);
@@ -2389,7 +2457,7 @@ ol {
     background: linear-gradient(90deg, #4facfe, #f5af19, #f12711);
 }
 
-/* شرائح المدن (أفقية) */
+/* City chips scroll horizontally so the sidebar widget stays narrow on the homepage. */
 .city-chips-scroll {
     display: flex;
     gap: 10px;
@@ -2436,7 +2504,7 @@ ol {
     color: #FFD700;
     z-index: 1;
     margin-bottom: 8px;
-    /* increased from 4px */
+    /* Extra separation keeps the icon from crowding the city label. */
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
@@ -2454,7 +2522,7 @@ ol {
     z-index: 1;
 }
 
-/* Loading */
+/* Loading state shown before api/weather.php returns city forecasts. */
 .weather-loading {
     text-align: center;
     padding: 40px;
@@ -2477,7 +2545,7 @@ ol {
     }
 }
 
-/* Footer Info */
+/* Weather source note at the bottom of the full weather page. */
 .weather-footer-info {
     padding: 10px 0 40px;
 }
@@ -2528,6 +2596,7 @@ ol {
 }
 
 /* ── Login Page ── */
+/* Auth screens use a full-height centered layout separate from the newspaper content grid. */
 .login-page {
     min-height: 100vh;
     display: flex;
@@ -2538,6 +2607,7 @@ ol {
     position: relative;
 }
 
+/* Decorative pattern is pointer-events:none so it never blocks form interaction. */
 .login-page::before {
     content: '';
     position: absolute;
@@ -2593,6 +2663,7 @@ ol {
     align-items: center;
 }
 
+/* Icon is absolutely positioned inside the input; padding-right reserves its space in RTL. */
 .input-icon span {
     position: absolute;
     right: 14px;
@@ -2667,6 +2738,7 @@ ol {
     height: 50px;
 }
 
+/* Footer uses a wider first column for the site description and narrower navigation columns. */
 .footer-grid {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr;
@@ -2737,6 +2809,7 @@ ol {
     display: inline-block;
 }
 
+/* Hover nudges links to the right, matching RTL direction instead of the usual LTR left nudge. */
 .footer-links a:hover {
     opacity: 1;
     color: var(--accent);
@@ -2773,6 +2846,7 @@ ol {
 }
 
 /* ── Char counter ── */
+/* Character counters are numeric, so LTR direction keeps digit ordering readable in Arabic UI. */
 .char-counter {
     display: block;
     text-align: left;
@@ -2800,6 +2874,7 @@ ol {
 }
 
 /* ── Quill Editor Frontend Adjustments ── */
+/* Frontend article content keeps Quill's editor typography without exposing editor chrome. */
 .ql-editor {
     direction: rtl;
     text-align: right;

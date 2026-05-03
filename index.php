@@ -1,10 +1,10 @@
 <?php
-$pageTitle = 'الرئيسية';
-$currentPage = 'home';
-$loadWeatherJS = true;
+// Page configuration variables (used by header.php)
+$pageTitle = 'الرئيسية';        // Page title shown in <title> tag
+$currentPage = 'home';           // Used to highlight active nav link
+$loadWeatherJS = true;           // Load weather.js for the sidebar widget
 require_once 'includes/header.php';
 
-// المقال المميز
 $featured = $conn->query("
     SELECT a.*, c.name AS category_name, c.slug AS category_slug
     FROM articles a JOIN categories c ON a.category_id = c.id
@@ -12,7 +12,6 @@ $featured = $conn->query("
     ORDER BY a.published_at DESC LIMIT 1
 ")->fetch_assoc();
 
-// الأكثر قراءة (للكاروسيل — أعلى 5)
 $trending = $conn->query("
     SELECT a.*, c.name AS category_name, c.slug AS category_slug
     FROM articles a JOIN categories c ON a.category_id = c.id
@@ -20,14 +19,13 @@ $trending = $conn->query("
     ORDER BY a.views DESC LIMIT 5
 ")->fetch_all(MYSQLI_ASSOC);
 
-// الأكثر قراءة (للشريط الجانبي)
 $mostRead = getMostRead(5);
 
-// ترقيم الصفحات
-$page = max(1, (int)($_GET['page'] ?? 1));
-$perPage = 9;
-$offset = ($page - 1) * $perPage;
+$page = max(1, (int)($_GET['page'] ?? 1));  // Current page number (minimum 1)
+$perPage = 9;                                // Articles per page
+$offset = ($page - 1) * $perPage;           // SQL OFFSET value
 
+// Count total articles (excluding the featured one) for pagination
 $featuredId = $featured ? $featured['id'] : 0;
 $totalArticles = $conn->query("
     SELECT COUNT(*) FROM articles
@@ -46,19 +44,21 @@ $articles = $conn->query("
 
 <main class="container main-content">
 
-    <!-- المقال المميز -->
     <?php if ($featured): ?>
     <section class="featured-section">
         <article class="featured-article">
             <a href="article.php?slug=<?= $featured['slug'] ?>">
                 <div class="featured-image">
                     <?php if ($featured['image']): ?>
+                        <!-- Article cover image (loaded eagerly since it's above the fold) -->
                         <img src="<?= $featured['image'] ?>" alt="<?= htmlspecialchars($featured['title']) ?>" loading="eager">
                     <?php else: ?>
+                        <!-- Placeholder when no image is available -->
                         <div class="featured-placeholder">
                             <span><i class="fa-regular fa-newspaper"></i></span>
                         </div>
                     <?php endif; ?>
+                    <!-- Gradient overlay with article information -->
                     <div class="featured-overlay">
                         <span class="cat-badge"><?= $featured['category_name'] ?></span>
                         <h2><?= htmlspecialchars($featured['title']) ?></h2>
@@ -75,7 +75,6 @@ $articles = $conn->query("
     </section>
     <?php endif; ?>
 
-    <!-- كاروسيل الأكثر مشاهدة -->
     <?php if (!empty($trending)): ?>
     <section class="trending-section">
         <div class="section-header">
@@ -84,6 +83,7 @@ $articles = $conn->query("
                 الأكثر مشاهدة
             </h2>
             <div class="section-line"></div>
+            <!-- Carousel navigation buttons (chevron direction swapped for RTL) -->
             <div class="carousel-controls">
                 <button class="carousel-btn carousel-prev" id="trending-prev" aria-label="السابق"><i class="fa-solid fa-chevron-right"></i></button>
                 <button class="carousel-btn carousel-next" id="trending-next" aria-label="التالي"><i class="fa-solid fa-chevron-left"></i></button>
@@ -91,6 +91,7 @@ $articles = $conn->query("
         </div>
         <div class="trending-carousel" id="trending-carousel">
             <div class="carousel-track" id="carousel-track">
+                <!-- Loop through each trending article to create a slide -->
                 <?php foreach ($trending as $i => $item): ?>
                 <article class="carousel-slide" data-index="<?= $i ?>">
                     <a href="article.php?slug=<?= $item['slug'] ?>" class="carousel-card">
@@ -100,6 +101,7 @@ $articles = $conn->query("
                             <?php else: ?>
                                 <div class="card-placeholder"><span><i class="fa-regular fa-file-lines"></i></span></div>
                             <?php endif; ?>
+                            <!-- Rank number badge (1, 2, 3...) -->
                             <span class="carousel-rank"><?= $i + 1 ?></span>
                             <span class="cat-badge"><?= htmlspecialchars($item['category_name']) ?></span>
                         </div>
@@ -117,6 +119,7 @@ $articles = $conn->query("
                 <?php endforeach; ?>
             </div>
         </div>
+        <!-- Dot indicators for carousel position -->
         <div class="carousel-dots" id="carousel-dots">
             <?php foreach ($trending as $i => $item): ?>
                 <button class="carousel-dot <?= $i === 0 ? 'active' : '' ?>" data-index="<?= $i ?>" aria-label="الشريحة <?= $i + 1 ?>"></button>
@@ -125,8 +128,9 @@ $articles = $conn->query("
     </section>
     <?php endif; ?>
 
+    <!-- Two-column layout: main content + sidebar -->
     <div class="content-layout">
-        <!-- المحتوى الرئيسي -->
+
         <div class="content-main">
             <section class="section-block">
                 <div class="section-header">
@@ -165,7 +169,10 @@ $articles = $conn->query("
                     <?php endforeach; ?>
                 </div>
 
-                <!-- ترقيم الصفحات -->
+                <!-- ── PAGINATION LINKS ──
+                     Only displayed when there is more than one page of results.
+                     Shows: « Previous | 1 | 2 | 3 | ... | Next »
+                     The current page link gets the "active" CSS class. -->
                 <?php if ($totalPages > 1): ?>
                 <nav class="pagination">
                     <?php if ($page > 1): ?>
@@ -182,9 +189,8 @@ $articles = $conn->query("
             </section>
         </div>
 
-        <!-- الشريط الجانبي -->
         <aside class="sidebar">
-            <!-- الأكثر قراءة -->
+            <!-- Widget 1: Most Read Articles -->
             <div class="sidebar-widget">
                 <h3 class="widget-title">
                     <span class="title-icon"><i class="fa-solid fa-fire"></i></span>
@@ -193,6 +199,7 @@ $articles = $conn->query("
                 <ul class="most-read-list">
                     <?php foreach ($mostRead as $i => $item): ?>
                     <li class="most-read-item">
+                        <!-- Rank number (1-5) -->
                         <span class="read-rank"><?= $i + 1 ?></span>
                         <div>
                             <a href="article.php?slug=<?= $item['slug'] ?>"><?= htmlspecialchars($item['title']) ?></a>
@@ -203,7 +210,7 @@ $articles = $conn->query("
                 </ul>
             </div>
 
-            <!-- ويجيت الطقس -->
+            <!-- Widget 2: Weather (content loaded dynamically by weather.js) -->
             <div class="sidebar-widget weather-sidebar-widget">
                 <h3 class="widget-title">
                     <span class="title-icon"><i class="fa-solid fa-cloud-sun"></i></span>
@@ -212,7 +219,7 @@ $articles = $conn->query("
                 <div id="weather-cities" class="weather-mini"></div>
             </div>
 
-            <!-- التصنيفات -->
+            <!-- Widget 3: Category Tags -->
             <div class="sidebar-widget">
                 <h3 class="widget-title">
                     <span class="title-icon"><i class="fa-solid fa-tags"></i></span>

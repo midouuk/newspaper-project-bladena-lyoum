@@ -18,7 +18,7 @@ if (isset($_GET['delete'])) {
     }
 
     if ($can_delete) {
-        $conn->query("DELETE FROM comments WHERE article_id = $id"); // Delete comments first
+        $conn->query("DELETE FROM comments WHERE article_id = $id"); // Delete child comments first to avoid FK constraint errors
         $stmt = $conn->prepare("DELETE FROM articles WHERE id = ?");
         $stmt->bind_param('i', $id);
         $stmt->execute();
@@ -32,6 +32,7 @@ if (isset($_GET['delete'])) {
 // إجراءات جماعية
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bulk_action'], $_POST['selected'])) {
     if ($_POST['bulk_action'] === 'delete') {
+        // array_map('intval', ...) converts all selected IDs to integers for safe SQL usage
         $ids = array_map('intval', $_POST['selected']);
         foreach ($ids as $id) {
             $can_delete = true;
@@ -52,8 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bulk_action'], $_POST
     exit;
 }
 
-// فلترة
+// Filter articles by status
 $filter = $_GET['status'] ?? 'all';
+// Ternary builds a dynamic WHERE clause; '1=1' is a trick that matches all rows
 $where = $filter === 'all' ? '1=1' : "a.status = '$filter'";
 
 // Role-based filtering

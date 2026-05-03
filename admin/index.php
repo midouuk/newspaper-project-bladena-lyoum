@@ -8,12 +8,13 @@ if (!$is_admin) {
     exit;
 }
 
-// إحصائيات
+// Dashboard statistics — each query uses COUNT(*) or SUM() aggregate functions
 $stats = [
     'articles' => $conn->query("SELECT COUNT(*) FROM articles")->fetch_row()[0],
     'published' => $conn->query("SELECT COUNT(*) FROM articles WHERE status='published'")->fetch_row()[0],
     'drafts' => $conn->query("SELECT COUNT(*) FROM articles WHERE status='draft'")->fetch_row()[0],
     'comments' => $conn->query("SELECT COUNT(*) FROM comments WHERE status='pending'")->fetch_row()[0],
+    // COALESCE returns 0 instead of NULL when no rows exist, preventing display errors
     'views' => $conn->query("SELECT COALESCE(SUM(views),0) FROM articles")->fetch_row()[0],
     'categories' => $conn->query("SELECT COUNT(*) FROM categories")->fetch_row()[0],
 ];
@@ -33,7 +34,7 @@ $recentComments = $conn->query("
     ORDER BY c.created_at DESC LIMIT 5
 ")->fetch_all(MYSQLI_ASSOC);
 
-// إحصائيات الشهور الأخيرة (لـ Chart.js)
+// Monthly publishing stats for Chart.js — DATE_FORMAT groups articles by year-month
 $monthlyStats = $conn->query("
     SELECT DATE_FORMAT(published_at, '%Y-%m') AS month_key,
            DATE_FORMAT(published_at, '%m/%Y') AS month_label,
@@ -44,6 +45,7 @@ $monthlyStats = $conn->query("
     ORDER BY month_key ASC
 ")->fetch_all(MYSQLI_ASSOC);
 
+// array_column extracts a single column from a 2D array into a flat array
 $chartLabels = array_column($monthlyStats, 'month_label');
 $chartData = array_column($monthlyStats, 'count');
 
@@ -74,6 +76,7 @@ $viewsData = array_column($monthlyViews, 'total_views');
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Apply dark theme immediately before page renders to prevent white flash (FOUC) -->
     <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
 </head>
 
@@ -253,6 +256,7 @@ $viewsData = array_column($monthlyViews, 'total_views');
             new Chart(ctx1, {
                 type: 'bar',
                 data: {
+                    // json_encode converts PHP arrays to JavaScript arrays inline
                     labels: <?= json_encode($chartLabels) ?>,
                     datasets: [{
                         label: 'عدد المقالات',
@@ -277,6 +281,7 @@ $viewsData = array_column($monthlyViews, 'total_views');
         // ── مخطط المشاهدات الشهرية ──
         const ctx2 = document.getElementById('viewsChart');
         if (ctx2) {
+            // createLinearGradient creates a vertical fade effect for the area chart fill
             const gradient = ctx2.getContext('2d').createLinearGradient(0, 0, 0, 300);
             gradient.addColorStop(0, isDark ? 'rgba(212, 160, 23, 0.35)' : 'rgba(212, 160, 23, 0.25)');
             gradient.addColorStop(1, 'rgba(212, 160, 23, 0)');

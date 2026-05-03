@@ -8,7 +8,7 @@ $msgType = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = clean($_POST['title']);
-    $content = cleanHTML($_POST['content']); // sanitised HTML
+    $content = cleanHTML($_POST['content']); // sanitises Quill's HTML output against XSS
     $summary = clean($_POST['summary']);
     $category_id = (int) $_POST['category_id'];
     if ($is_admin) {
@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $is_featured = isset($_POST['is_featured']) ? 1 : 0;
     $is_breaking = isset($_POST['is_breaking']) ? 1 : 0;
     $status = in_array($_POST['status'], ['published', 'draft']) ? $_POST['status'] : 'draft';
+    // Append Unix timestamp to slug to guarantee uniqueness even if titles repeat
     $slug = slugify($title) . '-' . time();
 
     $image = null;
@@ -36,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ");
         $admin_id = $_SESSION['admin_id'];
+        // bind_param type string: i=integer, s=string — must match the column order in the query
         $stmt->bind_param('issssssiisi', $category_id, $title, $slug, $content, $summary, $image, $author, $is_featured, $is_breaking, $status, $admin_id);
 
         if ($stmt->execute()) {
@@ -172,7 +174,7 @@ $categories = getCategories();
     <!-- Quill Emoji JS -->
     <script src="https://cdn.jsdelivr.net/npm/quill-emoji@0.2.0/dist/quill-emoji.js"></script>
     <script>
-        // Initialize Quill
+        // Initialize Quill WYSIWYG rich-text editor with RTL support and emoji plugin
         const quill = new Quill('#editor-container', {
             theme: 'snow',
             placeholder: 'اكتب محتوى المقال هنا...',
@@ -201,6 +203,7 @@ $categories = getCategories();
                 alert('يرجى كتابة محتوى المقال');
                 return false;
             }
+            // Copy Quill's rendered HTML into the hidden input so it's included in the POST data
             document.getElementById('content').value = quill.root.innerHTML;
         });
     </script>

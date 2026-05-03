@@ -1,28 +1,31 @@
 <?php
+// Get the category slug from the URL
 $slug = isset($_GET['slug']) ? $_GET['slug'] : '';
 
+// Include database connection and helper functions
 require_once 'includes/db.php';
 require_once 'includes/functions.php';
 
-// جلب التصنيف
 $stmt = $conn->prepare("SELECT * FROM categories WHERE slug = ?");
 $stmt->bind_param('s', $slug);
 $stmt->execute();
 $category = $stmt->get_result()->fetch_assoc();
 
+// If the category doesn't exist, redirect to homepage
 if (!$category) {
     header("Location: /newspaper/");
     exit;
 }
 
-$pageTitle = $category['name'];
-$currentSlug = $slug;
+// Set page metadata for header.php
+$pageTitle = $category['name'];    // Category name as page title
+$currentSlug = $slug;               // Used to highlight active nav link
 
-// جلب المقالات
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 9;
 $offset = ($page - 1) * $perPage;
 
+// Count total published articles in this category
 $countStmt = $conn->prepare("SELECT COUNT(*) FROM articles WHERE category_id = ? AND status = 'published'");
 $countStmt->bind_param('i', $category['id']);
 $countStmt->execute();
@@ -40,17 +43,19 @@ $artStmt->bind_param('iii', $category['id'], $perPage, $offset);
 $artStmt->execute();
 $articles = $artStmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
+// Include the shared header
 require_once 'includes/header.php';
 ?>
 
 <main class="container">
-    <!-- مسار التنقل -->
+    <!-- Breadcrumb navigation: Home > Category Name -->
     <nav class="breadcrumb">
         <a href="/newspaper/">الرئيسية</a>
         <span class="breadcrumb-sep">›</span>
         <span class="breadcrumb-current"><?= htmlspecialchars($category['name']) ?></span>
     </nav>
 
+    <!-- Category header with name, description, and total article count -->
     <div class="category-header-block">
         <h1 class="page-title"><?= htmlspecialchars($category['name']) ?></h1>
         <?php if ($category['description']): ?>
@@ -59,6 +64,7 @@ require_once 'includes/header.php';
         <span class="article-count"><?= $totalArticles ?> مقال</span>
     </div>
 
+    <!-- Article cards grid (same component as homepage) -->
     <div class="news-grid">
         <?php foreach ($articles as $article): ?>
         <article class="news-card">
@@ -86,6 +92,7 @@ require_once 'includes/header.php';
         <?php endforeach; ?>
     </div>
 
+    <!-- Empty state: shown when no articles exist in this category -->
     <?php if (empty($articles)): ?>
         <div class="no-results-box">
             <span class="no-results-icon"><i class="fa-regular fa-folder-open"></i></span>
@@ -93,7 +100,7 @@ require_once 'includes/header.php';
         </div>
     <?php endif; ?>
 
-    <!-- ترقيم الصفحات -->
+    <!-- Pagination links (same pattern as homepage) -->
     <?php if ($totalPages > 1): ?>
     <nav class="pagination">
         <?php if ($page > 1): ?>

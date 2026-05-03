@@ -1,11 +1,7 @@
-/**
- * لوحة الإدارة — Admin JavaScript
- */
-
 document.addEventListener('DOMContentLoaded', function () {
 
-    // ── تبديل الوضع الداكن / الفاتح ──
-    const themeToggle = document.getElementById('admin-theme-toggle');
+        // Keep the admin toggle icon aligned with the root data-theme set by auth pages.
+        const themeToggle = document.getElementById('admin-theme-toggle');
     if (themeToggle) {
         const currentTheme = document.documentElement.getAttribute('data-theme');
         const icon = themeToggle.querySelector('i');
@@ -26,13 +22,14 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ── تبديل الشريط الجانبي ──
-    const sidebarToggle = document.getElementById('sidebar-toggle');
+        // Mobile sidebar drawer: CSS handles the slide animation through the .open class.
+        const sidebarToggle = document.getElementById('sidebar-toggle');
     const sidebar = document.getElementById('admin-sidebar');
     if (sidebarToggle && sidebar) {
         sidebarToggle.addEventListener('click', () => {
             sidebar.classList.toggle('open');
         });
+        // Outside click closes only when the drawer is open, so desktop clicks stay untouched.
         document.addEventListener('click', (e) => {
             if (sidebar.classList.contains('open') &&
                 !sidebar.contains(e.target) &&
@@ -42,8 +39,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ── معاينة الصورة قبل الرفع ──
-    const imageInput = document.getElementById('image-input');
+        // Image previews use FileReader so writers can verify uploads before submitting the form.
+        const imageInput = document.getElementById('image-input');
     const imagePreview = document.getElementById('image-preview');
     if (imageInput && imagePreview) {
         imageInput.addEventListener('change', function () {
@@ -60,8 +57,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ── مودال تأكيد مخصّص (يدعم نص زر مختلف) ──
-    function showCustomConfirmModal(message, onConfirm, confirmText = 'تأكيد الحذف') {
+        // Shared modal keeps destructive admin actions consistent without relying on browser confirm().
+        function showCustomConfirmModal(message, onConfirm, confirmText = 'تأكيد الحذف') {
         const overlay = document.createElement('div');
         overlay.className = 'custom-modal-overlay';
         const box = document.createElement('div');
@@ -95,8 +92,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ── تأكيد الحذف ──
-    document.querySelectorAll('.btn-delete').forEach(btn => {
+        // Delete links and bulk delete buttons share the same modal before navigation/submission.
+        document.querySelectorAll('.btn-delete').forEach(btn => {
         btn.addEventListener('click', function (e) {
             if (!this.hasAttribute('onclick')) {
                 e.preventDefault();
@@ -122,8 +119,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ── تأكيد الرفض (رسالة مخصّصة) ──
-    document.querySelectorAll('.btn-reject').forEach(btn => {
+        // Writer rejection uses a separate confirmation copy but the same modal flow.
+        document.querySelectorAll('.btn-reject').forEach(btn => {
         btn.addEventListener('click', function (e) {
             if (!this.hasAttribute('onclick')) {
                 e.preventDefault();
@@ -144,14 +141,14 @@ document.addEventListener('DOMContentLoaded', function () {
                             }
                         }
                     },
-                    'تأكيد الرفض'   // زر التأكيد يقول "تأكيد الرفض" بدلاً من "تأكيد الحذف"
+                    'تأكيد الرفض'
                 );
             }
         });
     });
 
-    // ── تأثير على بطاقات الإحصائيات ──
-    document.querySelectorAll('.stat-card').forEach(card => {
+        // Dashboard stat cards get a tiny lift effect without adding extra CSS states.
+        document.querySelectorAll('.stat-card').forEach(card => {
         card.addEventListener('mouseenter', function () {
             this.style.transform = 'translateY(-4px) scale(1.02)';
         });
@@ -160,8 +157,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ── إخفاء التنبيهات تلقائياً ──
-    document.querySelectorAll('.alert').forEach(alert => {
+        // Auto-dismiss server-rendered alerts after the user has had time to read them.
+        document.querySelectorAll('.alert').forEach(alert => {
         setTimeout(() => {
             alert.style.opacity = '0';
             alert.style.transform = 'translateY(-10px)';
@@ -170,8 +167,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 5000);
     });
 
-    // ── عداد حروف في محرر المقال ──
-    const contentTextarea = document.getElementById('content');
+        // Plain textarea fallback counter; Quill pages submit rich HTML through hidden fields.
+        const contentTextarea = document.getElementById('content');
     if (contentTextarea) {
         const counter = document.createElement('small');
         counter.style.cssText = 'display:block;text-align:left;direction:ltr;color:#95a5a6;margin-top:4px;font-size:0.78rem;';
@@ -185,8 +182,8 @@ document.addEventListener('DOMContentLoaded', function () {
         updateCounter();
     }
 
-    // ── الإجراءات الجماعية ──
-    const bulkBar = document.getElementById('bulk-bar');
+        // Bulk selection state is derived from checkboxes so browser back/forward restores cleanly.
+        const bulkBar = document.getElementById('bulk-bar');
     const bulkCount = document.getElementById('bulk-count');
     const selectAll = document.getElementById('select-all');
     const selectAllTh = document.getElementById('select-all-th');

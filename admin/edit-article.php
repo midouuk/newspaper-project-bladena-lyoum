@@ -16,7 +16,7 @@ if (!$article) {
     exit;
 }
 
-// Ownership check
+// Authorization: only the original author or an admin can edit this article
 if (!$is_admin && $article['admin_id'] != $_SESSION['admin_id']) {
     header('Location: articles.php?msg=denied');
     exit;
@@ -53,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 image = ?, author = ?, is_featured = ?, is_breaking = ?, status = ?
             WHERE id = ?
         ");
+        // bind_param type string: i=integer, s=string — maps 1:1 to the SQL placeholders above
         $stmt->bind_param('isssssiisi', $category_id, $title, $content, $summary, $image, $author, $is_featured, $is_breaking, $status, $id);
 
         if ($stmt->execute()) {
@@ -214,7 +215,7 @@ $categories = getCategories();
             }
         });
 
-        // Load existing content into Quill
+        // json_encode converts the PHP HTML string into a safe JS string literal (escapes quotes and newlines)
         quill.root.innerHTML = <?= json_encode($article['content']) ?>;
 
         const form = document.getElementById('article-form');

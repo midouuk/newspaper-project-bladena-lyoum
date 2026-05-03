@@ -1,30 +1,36 @@
 <?php
+// Include database and helper functions
 require_once 'includes/db.php';
 require_once 'includes/functions.php';
 
+// Get and sanitize the article slug from the URL
 $slug = clean($_GET['slug'] ?? '');
 
-// جلب المقال
 $stmt = $conn->prepare("
     SELECT a.*, c.name AS category_name, c.slug AS category_slug
     FROM articles a JOIN categories c ON a.category_id = c.id
     WHERE a.slug = ? AND a.status = 'published'
 ");
+// bind_param('s', ...) binds $slug as a string to the ? placeholder, preventing SQL injection
 $stmt->bind_param('s', $slug);
 $stmt->execute();
+// Method chaining: get_result() returns the result set, fetch_assoc() gets the first row as an array
 $article = $stmt->get_result()->fetch_assoc();
 
+// If no article found, redirect to homepage
 if (!$article) {
     header("Location: /newspaper/");
     exit;
 }
 
+// Increment the view counter (once per session per article)
 incrementViews($article['id']);
+
+// Set page metadata (used by header.php for <title> and <meta> tags)
 $pageTitle = $article['title'];
 $pageDescription = $article['summary'];
-$loadCommentsJS = true;
+$loadCommentsJS = true; // Load the comments JavaScript file
 
-// التعليقات المعتمدة
 $commentsStmt = $conn->prepare("
     SELECT * FROM comments
     WHERE article_id = ? AND status = 'approved'
@@ -34,7 +40,6 @@ $commentsStmt->bind_param('i', $article['id']);
 $commentsStmt->execute();
 $comments = $commentsStmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-// مقالات ذات صلة
 $relatedStmt = $conn->prepare("
     SELECT a.title, a.slug, a.image, a.published_at, c.name AS category_name
     FROM articles a JOIN categories c ON a.category_id = c.id
@@ -45,22 +50,27 @@ $relatedStmt->bind_param('ii', $article['category_id'], $article['id']);
 $relatedStmt->execute();
 $related = $relatedStmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-// معالجة إرسال تعليق جديد
 $commentMsg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_comment'])) {
+    // Ensure session is started for CSRF verification
     if (session_status() === PHP_SESSION_NONE)
         session_start();
 
+    // Verify CSRF token to prevent cross-site request forgery
     if (!isset($_POST['csrf_token']) || !verifyCSRF($_POST['csrf_token'])) {
         $commentMsg = 'csrf_error';
     } else {
+        // Sanitize form inputs
         $name = clean($_POST['name']);
         $email = clean($_POST['email']);
         $comment = clean($_POST['comment']);
         $rating = (int) ($_POST['rating'] ?? 0);
+
+        // Validate rating range (1-5 stars, or null if not provided)
         if ($rating < 1 || $rating > 5)
             $rating = null;
 
+        // Insert the comment if required fields are filled
         if ($name && $comment) {
             $stmt = $conn->prepare("INSERT INTO comments (article_id, name, email, comment, rating) VALUES (?, ?, ?, ?, ?)");
             $stmt->bind_param('isssi', $article['id'], $name, $email, $comment, $rating);
@@ -72,11 +82,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_comment'])) {
     }
 }
 
+// Include the header (outputs <html>, <head>, navbar, etc.)
 require_once 'includes/header.php';
 ?>
 
 <main class="container article-page">
-    <!-- مسار التنقل -->
+    <!-- ── BREADCRUMB NAVIGATION ──
+         Shows the path: Home > Category Name > Article Title
+         Helps users navigate back and improves SEO -->
     <nav class="breadcrumb" aria-label="مسار التنقل">
         <a href="/newspaper/">الرئيسية</a>
         <span class="breadcrumb-sep">›</span>
@@ -87,29 +100,33 @@ require_once 'includes/header.php';
     </nav>
 
     <div class="article-layout">
-        <!-- المقال -->
         <article class="article-main">
+            <!-- Article header: category badge, title, author info, stats -->
             <div class="article-header">
                 <a href="category.php?slug=<?= $article['category_slug'] ?>" class="cat-badge cat-badge-lg">
                     <?= htmlspecialchars($article['category_name']) ?>
                 </a>
                 <h1 class="article-title"><?= htmlspecialchars($article['title']) ?></h1>
                 <div class="article-meta">
+                    <!-- Author info with avatar (first letter of name) -->
                     <div class="meta-author">
+                        <!-- mb_substr extracts the first character safely for multibyte Arabic names -->
                         <div class="author-avatar"><?= mb_substr($article['author'], 0, 1) ?></div>
                         <div>
                             <strong><?= htmlspecialchars($article['author']) ?></strong>
                             <time><?= formatDateAr($article['published_at']) ?></time>
                         </div>
                     </div>
+                    <!-- Article statistics: views, comments, reading time -->
                     <div class="meta-stats">
                         <span><i class="fa-regular fa-eye"></i> <?= number_format($article['views']) ?> مشاهدة</span>
                         <span><i class="fa-regular fa-comments"></i> <?= count($comments) ?> تعليق</span>
                         <?php
+                        // str_word_count with Arabic char range as 3rd param to count Arabic words correctly
                         $wordCount = str_word_count(strip_tags($article['content']), 0, 'أبتثجحخدذرزسشصضطظعغفقكلمنهويةءآإؤئ');
                         if ($wordCount < 50)
                             $wordCount = mb_strlen(strip_tags($article['content'])) / 5;
-                        $readTime = max(1, ceil($wordCount / 200));
+                        $readTime = max(1, ceil($wordCount / 200)); // Average 200 words per minute
                         ?>
                         <span class="reading-time"><i class="fa-regular fa-clock"></i> <?= $readTime ?> دقيقة
                             قراءة</span>
@@ -117,6 +134,7 @@ require_once 'includes/header.php';
                 </div>
             </div>
 
+            <!-- Article cover image -->
             <?php if ($article['image']): ?>
                 <figure class="article-figure">
                     <img src="<?= $article['image'] ?>" alt="<?= htmlspecialchars($article['title']) ?>"
@@ -124,20 +142,25 @@ require_once 'includes/header.php';
                 </figure>
             <?php endif; ?>
 
+            <!-- Article summary (displayed as a highlighted intro paragraph) -->
             <?php if ($article['summary']): ?>
                 <div class="article-summary">
                     <p><?= htmlspecialchars($article['summary']) ?></p>
                 </div>
             <?php endif; ?>
 
+            <!-- Full article content (HTML from Quill.js editor) -->
+            <!-- The ql-editor class ensures Quill's CSS styles are applied -->
             <div class="article-content ql-editor" style="padding: 0;">
                 <?= $article['content'] ?>
             </div>
 
-            <!-- مشاركة المقال -->
+            <!-- ── SOCIAL SHARING BUTTONS ──
+                 Allows readers to share the article on Facebook, X, and WhatsApp -->
             <div class="share-section">
                 <h4>شارك هذا المقال</h4>
                 <div class="share-buttons">
+                    <!-- Facebook Share -->
                     <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode('http://localhost/newspaper/article.php?slug=' . $article['slug']) ?>"
                         target="_blank" rel="noopener" class="share-btn share-facebook">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -145,11 +168,13 @@ require_once 'includes/header.php';
                         </svg>
                         فيسبوك
                     </a>
+                    <!-- X (Twitter) Share -->
                     <a href="https://x.com/intent/tweet?text=<?= urlencode($article['title']) ?>&url=<?= urlencode('http://localhost/newspaper/article.php?slug=' . $article['slug']) ?>"
                         target="_blank" rel="noopener" class="share-btn share-x">
                         <i class="fa-brands fa-x-twitter" style="font-size: 1.1em; line-height: 1;"></i>
                         إكس
                     </a>
+                    <!-- WhatsApp Share -->
                     <a href="https://wa.me/?text=<?= urlencode($article['title'] . ' — ' . 'http://localhost/newspaper/article.php?slug=' . $article['slug']) ?>"
                         target="_blank" rel="noopener" class="share-btn share-whatsapp">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -163,7 +188,8 @@ require_once 'includes/header.php';
                 </div>
             </div>
 
-            <!-- مقالات ذات صلة -->
+            <!-- ── RELATED ARTICLES ──
+                 Shows up to 3 articles from the same category -->
             <?php if (!empty($related)): ?>
                 <section class="related-section">
                     <h3 class="section-heading"><i class="fa-regular fa-newspaper"></i> مقالات ذات صلة</h3>
@@ -189,12 +215,13 @@ require_once 'includes/header.php';
             <?php endif; ?>
         </article>
 
-        <!-- قسم التعليقات -->
         <section class="comments-section" id="comments">
             <h3 class="section-heading">
                 <i class="fa-regular fa-comments"></i> التعليقات والآراء
                 <span class="comments-count">(<?= count($comments) ?>)</span>
             </h3>
+
+            <!-- Flash messages for form submission results -->
             <?php if ($commentMsg === 'success'): ?>
                 <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> تم إرسال تعليقك بنجاح وسيُنشر
                     بعد المراجعة</div>
@@ -206,7 +233,11 @@ require_once 'includes/header.php';
                     المحاولة</div>
             <?php endif; ?>
 
-            <!-- نموذج التعليق -->
+            <!-- ── COMMENT SUBMISSION FORM ──
+                 Submitted via AJAX (comments.js) or as a fallback via POST.
+                 Fields: name (required), email (optional), comment (required),
+                 star rating (optional, 1-5 stars).
+                 Hidden field: CSRF token for security. -->
             <form class="comment-form" method="POST" id="comment-form" data-article-id="<?= $article['id'] ?>">
                 <input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
                 <h3><i class="fa-regular fa-comment-dots"></i> أضف رأيك</h3>
@@ -225,6 +256,7 @@ require_once 'includes/header.php';
                     <textarea name="comment" id="comment-text" placeholder="اكتب تعليقك هنا..." rows="4"
                         required></textarea>
                 </div>
+                <!-- Star rating input (5 to 1, reversed for RTL CSS trick) -->
                 <div class="rating-select">
                     <label>تقييمك للمقال:</label>
                     <div class="stars-input" id="stars-input">
@@ -237,7 +269,10 @@ require_once 'includes/header.php';
                 <button type="submit" name="submit_comment" class="btn-submit">إرسال التعليق</button>
             </form>
 
-            <!-- قائمة التعليقات -->
+            <!-- ── COMMENTS LIST ──
+                 Displays all approved comments, newest first.
+                 Each comment shows: avatar (first letter), name, time ago,
+                 star rating (if given), and the comment text. -->
             <div class="comments-list">
                 <?php if (empty($comments)): ?>
                     <div class="no-comments">
@@ -248,17 +283,21 @@ require_once 'includes/header.php';
                 <?php foreach ($comments as $comment): ?>
                     <div class="comment-card">
                         <div class="comment-header">
+                            <!-- Avatar showing first letter of commenter's name -->
                             <div class="commenter-avatar"><?= mb_substr($comment['name'], 0, 1) ?></div>
                             <div class="commenter-info">
                                 <strong><?= htmlspecialchars($comment['name']) ?></strong>
                                 <span class="comment-date"><?= timeAgo($comment['created_at']) ?></span>
                             </div>
+                            <!-- Star rating display (if the commenter left a rating) -->
                             <?php if ($comment['rating']): ?>
                                 <div class="comment-stars">
+                                    <!-- str_repeat duplicates the star icon N times to render the rating visually -->
                                     <?= str_repeat('<i class="fa-solid fa-star" style="color:#f5a623;"></i>', $comment['rating']) ?>
                                 </div>
                             <?php endif; ?>
                         </div>
+                        <!-- nl2br converts newline characters to <br> tags so line breaks display in HTML -->
                         <p class="comment-body"><?= nl2br(htmlspecialchars($comment['comment'])) ?></p>
                     </div>
                 <?php endforeach; ?>

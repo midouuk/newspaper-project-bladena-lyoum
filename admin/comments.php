@@ -8,7 +8,7 @@ if (!$is_admin) {
     exit;
 }
 
-// معالجة الإجراءات
+// Handle single comment actions via URL parameters (e.g. ?action=approve&id=5)
 if (isset($_GET['action'], $_GET['id'])) {
     $id     = (int)$_GET['id'];
     $action = $_GET['action'];
@@ -30,7 +30,7 @@ if (isset($_GET['action'], $_GET['id'])) {
     exit;
 }
 
-// إجراءات جماعية
+// Bulk actions: process multiple comments at once using checkboxes
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bulk_action'], $_POST['selected'])) {
     $action = $_POST['bulk_action'];
     $ids = array_map('intval', $_POST['selected']);
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bulk_action'], $_POST
     header('Location: comments.php');
     exit;
 }
-// فلترة
+// Filter comments by approval status
 $filter = $_GET['status'] ?? 'pending';
 $validFilters = ['pending', 'approved', 'rejected', 'all'];
 if (!in_array($filter, $validFilters)) $filter = 'pending';

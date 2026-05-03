@@ -1,29 +1,36 @@
-/**
- * جلب وعرض بيانات الطقس — Premium Edition
- * Weather Widget JavaScript
- * Enhanced: golden icons, warm bars, city-switch animation
- */
-
 const weatherIcons = {
-    0: 'fa-sun', 1: 'fa-sun', 2: 'fa-cloud-sun',
-    3: 'fa-cloud', 45: 'fa-smog', 48: 'fa-smog',
-    51: 'fa-cloud-rain', 53: 'fa-cloud-rain', 55: 'fa-cloud-showers-heavy',
-    61: 'fa-cloud-rain', 63: 'fa-cloud-showers-heavy', 65: 'fa-cloud-showers-water',
-    71: 'fa-snowflake', 73: 'fa-snowflake', 75: 'fa-snowflake',
-    80: 'fa-cloud-rain', 81: 'fa-cloud-showers-heavy', 82: 'fa-cloud-showers-water',
-    95: 'fa-cloud-bolt', 96: 'fa-cloud-bolt', 99: 'fa-cloud-bolt',
+    0: 'fa-sun', 1: 'fa-sun', 2: 'fa-cloud-sun',           // Clear to partly cloudy
+    3: 'fa-cloud', 45: 'fa-smog', 48: 'fa-smog',            // Overcast / Fog
+    51: 'fa-cloud-rain', 53: 'fa-cloud-rain', 55: 'fa-cloud-showers-heavy', // Drizzle
+    61: 'fa-cloud-rain', 63: 'fa-cloud-showers-heavy', 65: 'fa-cloud-showers-water', // Rain
+    71: 'fa-snowflake', 73: 'fa-snowflake', 75: 'fa-snowflake', // Snow
+    80: 'fa-cloud-rain', 81: 'fa-cloud-showers-heavy', 82: 'fa-cloud-showers-water', // Showers
+    95: 'fa-cloud-bolt', 96: 'fa-cloud-bolt', 99: 'fa-cloud-bolt', // Thunderstorms
 };
 
+// Night-specific icons (only for clear/partly cloudy conditions)
 const weatherIconsNight = {
     0: 'fa-moon', 1: 'fa-moon', 2: 'fa-cloud-moon',
 };
 
+/**
+ * Get the appropriate Font Awesome icon class for a weather code.
+ * @param {number}  wmoCode  - The WMO weather condition code
+ * @param {boolean} isNight  - Whether it's currently nighttime
+ * @returns {string} Font Awesome icon class name
+ */
 function getWeatherIcon(wmoCode, isNight) {
     if (isNight && weatherIconsNight[wmoCode]) return weatherIconsNight[wmoCode];
     return weatherIcons[wmoCode] || 'fa-cloud';
 }
 
-// تدرجات زرقاء — أغمق كلما انخفضت الحرارة
+/**
+ * Generate a CSS gradient based on temperature.
+ * Uses blue tones — darker blue for colder temperatures,
+ * lighter blue for warmer temperatures.
+ * @param {number|string} temp - Temperature in Celsius
+ * @returns {string} CSS linear-gradient value
+ */
 function getTempGradient(temp) {
     if (temp === '--') return 'linear-gradient(135deg, #1a3a5c, #2d5f8a)';
     if (temp >= 35) return 'linear-gradient(135deg, #1e3b70, #3a6ea5)';
@@ -34,20 +41,35 @@ function getTempGradient(temp) {
     return 'linear-gradient(135deg, #1a3558, #2a5880)';
 }
 
+/**
+ * Get the Arabic day name from a date string.
+ * @param {string} dateStr - Date in YYYY-MM-DD format
+ * @returns {string} Arabic day name (e.g., "الأحد", "الإثنين")
+ */
 function getDayName(dateStr) {
     const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     return days[new Date(dateStr).getDay()];
 }
 
-// بناء أشرطة التوقعات (للصفحة الكاملة والويدجت)
+/**
+ * Build HTML for forecast temperature range bars.
+ * Each bar shows a visual representation of the min/max temperature
+ * relative to the overall week's range.
+ *
+ * @param {Array} daily - Array of daily forecast objects with date, temp_min, temp_max
+ * @returns {string} HTML string of forecast bars
+ */
 function buildForecastBars(daily) {
     if (!daily || !daily.length) return '';
+
+    // Calculate the overall min and max across all days
     const allTemps = daily.flatMap(d => [d.temp_min, d.temp_max]);
     const minTemp = Math.min(...allTemps);
     const maxTemp = Math.max(...allTemps);
-    const range = maxTemp - minTemp || 1;
+    const range = maxTemp - minTemp || 1; // Avoid division by zero
 
     return daily.map(day => {
+        // Calculate the bar position and width as percentages
         const left = ((day.temp_min - minTemp) / range) * 100;
         const width = ((day.temp_max - day.temp_min) / range) * 100;
         return `
@@ -61,14 +83,23 @@ function buildForecastBars(daily) {
     }).join('');
 }
 
+/**
+ * Main function: Fetch weather data and render widgets.
+ * Called on DOMContentLoaded. Handles both full-page and mini widget modes.
+ */
 async function loadWeather() {
     const containers = document.querySelectorAll('[id="weather-cities"]');
     if (!containers.length) return;
 
     const loadingEl = document.getElementById('weather-loading');
     try {
+        // Uses the modern fetch() API with async/await for cleaner asynchronous code.
+        // It pauses execution of this function until the network request completes,
+        // avoiding traditional callback hell or chained Promises.
         const response = await fetch('/newspaper/api/weather.php');
         const data = await response.json();
+
+        // Hide the loading spinner
         if (loadingEl) loadingEl.style.display = 'none';
 
         containers.forEach(container => {
@@ -81,8 +112,7 @@ async function loadWeather() {
             const isFullPage = container.classList.contains('weather-grid-full');
             const isMini = container.classList.contains('weather-mini');
 
-            // ---------- الصفحة الكاملة (بطاقات كبيرة) ----------
-            if (isFullPage) {
+                        if (isFullPage) {
                 container.innerHTML = cities.map(([cityName, cityData]) => {
                     const cur = cityData.current;
                     const daily = cityData.daily;
@@ -113,9 +143,8 @@ async function loadWeather() {
                 }).join('');
             }
 
-            // ---------- الويدجت الجانبي (الصفحة الرئيسية) ----------
-            else if (isMini) {
-                // بيانات الجزائر كبطاقة رئيسية افتراضية
+                        else if (isMini) {
+                // Default to Algiers data, fallback to first city
                 const algiers = data['الجزائر'] || cities[0][1];
                 const cur = algiers.current;
                 const daily = algiers.daily;
@@ -126,9 +155,8 @@ async function loadWeather() {
                 const icon = getWeatherIcon(wmo, cur.icon.includes('n'));
                 const bars = buildForecastBars(daily);
 
-                // المدن الأخرى (كل المدن عدا الجزائر)
+                // Build clickable city chips for all cities except Algiers
                 const otherCities = cities.filter(([name]) => name !== 'الجزائر');
-
                 const chipsHTML = otherCities.map(([name, city]) => {
                     const c = city.current;
                     const t = c.temp === '--' ? '--' : c.temp;
@@ -137,6 +165,7 @@ async function loadWeather() {
                     const w = m ? parseInt(m[0]) : 0;
                     const ic = getWeatherIcon(w, c.icon.includes('n'));
 
+                    // Store full city data as a JSON attribute for click handling
                     const fullData = {
                         name, temp: t, desc: c.description, gradient: grad, icon: ic,
                         feels_like: c.feels_like, humidity: c.humidity, wind: c.wind,
@@ -152,6 +181,7 @@ async function loadWeather() {
                     </div>`;
                 }).join('');
 
+                // Render the mini widget HTML
                 container.innerHTML = `
                 <div class="mini-main-card glass-card" style="background:${gradient}" id="mini-main-card">
                     <div class="mini-main-top">
@@ -171,18 +201,17 @@ async function loadWeather() {
                 </div>
                 <div class="city-chips-scroll">${chipsHTML}</div>`;
 
-                // تفعيل النقر على الرقاقات مع أنيميشن
-                container.querySelectorAll('.city-chip').forEach(chip => {
+                                container.querySelectorAll('.city-chip').forEach(chip => {
                     chip.addEventListener('click', function () {
                         const data = JSON.parse(this.dataset.full.replace(/&#39;/g, "'"));
                         const mainCard = document.getElementById('mini-main-card');
                         if (!mainCard) return;
 
-                        // بدء أنيميشن الخروج
+                        // Step 1: Slide-out animation
                         mainCard.classList.add('card-switching-out');
 
                         setTimeout(() => {
-                            // تحديث المحتوى
+                            // Step 2: Update content while card is hidden
                             mainCard.style.background = data.gradient;
                             mainCard.querySelector('.mini-city').textContent = data.name;
                             mainCard.querySelector('.mini-temp').textContent = data.temp + '°';
@@ -199,7 +228,7 @@ async function loadWeather() {
                             const barsContainer = mainCard.querySelector('.mini-forecast-bars');
                             if (barsContainer) barsContainer.innerHTML = buildForecastBars(data.daily);
 
-                            // إتمام الأنيميشن بالظهور
+                            // Step 3: Slide-in animation
                             mainCard.classList.remove('card-switching-out');
                             mainCard.classList.add('card-switching-in');
                             setTimeout(() => mainCard.classList.remove('card-switching-in'), 400);
@@ -209,6 +238,7 @@ async function loadWeather() {
             }
         });
     } catch (err) {
+        // Error handling: show error message in the UI
         console.error('خطأ في تحميل الطقس:', err);
         if (loadingEl) {
             loadingEl.innerHTML = '<p class="weather-error"><i class="fa-solid fa-triangle-exclamation"></i> تعذر تحميل بيانات الطقس</p>';
@@ -219,4 +249,5 @@ async function loadWeather() {
     }
 }
 
+// Initialize weather loading when the DOM is ready
 document.addEventListener('DOMContentLoaded', loadWeather);

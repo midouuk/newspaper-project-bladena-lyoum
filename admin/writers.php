@@ -23,8 +23,7 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
             $conn->query("UPDATE admins SET status = 'rejected' WHERE id = $id AND role = 'writer'");
             $msg = 'rejected';
         } elseif ($action === 'delete') {
-            // Re-assign their articles to main admin before deleting, or just set admin_id NULL if FK allows
-            // For simplicity, let's re-assign to logged in admin
+            // Re-assign orphaned articles to the current admin before deleting the writer account
             $conn->query("UPDATE articles SET admin_id = {$_SESSION['admin_id']} WHERE admin_id = $id");
             $conn->query("DELETE FROM admins WHERE id = $id AND role = 'writer'");
             $msg = 'deleted';
@@ -34,7 +33,7 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
     exit;
 }
 
-// Fetch all writers (excluding main admins)
+// Correlated subqueries: each row runs a nested SELECT to count that writer's articles/views
 $writers = $conn->query("
     SELECT a.*, 
            (SELECT COUNT(*) FROM articles art WHERE art.admin_id = a.id) as article_count,

@@ -44,6 +44,8 @@ if (isset($_GET['delete'])) {
     }
 }
 
+// LEFT JOIN with COUNT: gets all categories even those with 0 articles
+// GROUP BY is needed because COUNT is an aggregate function
 $categories = $conn->query("
     SELECT c.*, COUNT(a.id) AS article_count
     FROM categories c LEFT JOIN articles a ON c.id = a.category_id

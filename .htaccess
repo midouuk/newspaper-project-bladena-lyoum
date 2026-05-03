@@ -1,13 +1,23 @@
+# Apache Server Configuration (.htaccess)
+# This file controls server behavior for the newspaper project directory.
+
+# ── SECURITY ──
+# Disable directory listing (prevents visitors from seeing file lists)
 Options -Indexes
+# Hide Apache version info from HTTP response headers
 ServerSignature Off
 
-# حماية الملفات الحساسة
+# Block direct access to sensitive file types via the browser
+# (.sql database dumps, .log files, .env config, .md documentation)
 <FilesMatch "\.(sql|log|env|md)$">
     Order deny,allow
     Deny from all
 </FilesMatch>
 
-# إعادة توجيه URL نظيف (اختياري)
+# ── CLEAN URL REWRITING ──
+# Enables Apache's mod_rewrite for user-friendly URLs
+# Example: /newspaper/article/my-article-slug → article.php?slug=my-article-slug
+# Example: /newspaper/category/sports → category.php?slug=sports
 RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
