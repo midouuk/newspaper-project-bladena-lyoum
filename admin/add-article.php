@@ -8,23 +8,23 @@ $msgType = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = clean($_POST['title']);
-    $content = cleanHTML($_POST['content']); // sanitises Quill's HTML output against XSS
-    $summary = clean($_POST['summary']);
+    $content = cleanHTML($_POST['content']); // sanitises Quill's HTML output against XSS and cleanHTML removes HTML tags and attributes from the content
+    $summary = clean($_POST['summary']); // clean removes HTML tags and attributes from the summary
     $category_id = (int) $_POST['category_id'];
     if ($is_admin) {
         $author = 'admin';
     } else {
         $author = $_SESSION['admin_full_name'] ?? 'كاتب';
     }
-    $is_featured = isset($_POST['is_featured']) ? 1 : 0;
+    $is_featured = isset($_POST['is_featured']) ? 1 : 0; //isset checks if the variable is set and is not null
     $is_breaking = isset($_POST['is_breaking']) ? 1 : 0;
-    $status = in_array($_POST['status'], ['published', 'draft']) ? $_POST['status'] : 'draft';
+    $status = in_array($_POST['status'], ['published', 'draft']) ? $_POST['status'] : 'draft'; //in_array checks if the value exists in the array and return true or false
     // Append Unix timestamp to slug to guarantee uniqueness even if titles repeat
-    $slug = slugify($title) . '-' . time();
+    $slug = slugify($title) . '-' . time(); //slugify converts the title to a slug and appends a Unix timestamp to guarantee uniqueness even if titles repeat
 
     $image = null;
     if (!empty($_FILES['image']['name'])) {
-        $image = uploadImage($_FILES['image']);
+        $image = uploadImage($_FILES['image']); // uploadImage returns the name of the uploaded file or false if the upload fails
         if (!$image) {
             $msg = 'خطأ في رفع الصورة. تأكد من أن الصيغة (jpg, png, webp) والحجم أقل من 5MB';
             $msgType = 'error';
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ");
         $admin_id = $_SESSION['admin_id'];
         // bind_param type string: i=integer, s=string — must match the column order in the query
-        $stmt->bind_param('issssssiisi', $category_id, $title, $slug, $content, $summary, $image, $author, $is_featured, $is_breaking, $status, $admin_id);
+        $stmt->bind_param('issssssiisi', $category_id, $title, $slug, $content, $summary, $image, $author, $is_featured, $is_breaking, $status, $admin_id); //bind_param is used to bind parameters to a prepared statement
 
         if ($stmt->execute()) {
             $msg = 'تم نشر المقال بنجاح!';
@@ -119,9 +119,9 @@ $categories = getCategories();
                                 <label for="category_id">التصنيف <span class="required">*</span></label>
                                 <select name="category_id" id="category_id" required>
                                     <option value="">اختر تصنيفاً</option>
-                                    <?php foreach ($categories as $cat): ?>
-                                        <option value="<?= $cat['id'] ?>">
-                                            <?= htmlspecialchars($cat['name']) ?>
+                                    <?php foreach ($categories as $cat): ?> <!-- foreach is used to iterate over the categories array -->
+                                        <option value="<?= $cat['id'] ?>"> <!-- value attribute is set to the category id -->
+                                            <?= htmlspecialchars($cat['name']) ?> <!-- htmlspecialchars is used to prevent cross-site scripting (XSS) attacks by converting special characters to HTML entities -->
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -195,16 +195,16 @@ $categories = getCategories();
             }
         });
 
-        const form = document.getElementById('article-form');
+        const form = document.getElementById('article-form'); //document.getElementById is used to get the element with the specified id
         form.addEventListener('submit', function (e) {
-            const contentText = quill.root.innerText.trim();
+            const contentText = quill.root.innerText.trim(); //quill.root.innerText is used to get the text content of the quill editor
             if (!contentText) {
                 e.preventDefault();
                 alert('يرجى كتابة محتوى المقال');
                 return false;
             }
             // Copy Quill's rendered HTML into the hidden input so it's included in the POST data
-            document.getElementById('content').value = quill.root.innerHTML;
+            document.getElementById('content').value = quill.root.innerHTML; //quill.root.innerHTML is used to get the html content of the quill editor
         });
     </script>
 </body>

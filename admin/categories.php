@@ -10,15 +10,15 @@ if (!$is_admin) {
 $msg = '';
 
 // إضافة تصنيف جديد
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_category'])) {
-    $name = clean($_POST['name']);
-    $slug = clean($_POST['slug']);
-    $description = clean($_POST['description']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_category'])) { // POST method is used to submit the form
+    $name = clean($_POST['name']); // clean the name
+    $slug = clean($_POST['slug']); // clean the slug from special characters
+    $description = clean($_POST['description']); // clean the description
 
-    if ($name && $slug) {
-        $stmt = $conn->prepare("INSERT INTO categories (name, slug, description) VALUES (?, ?, ?)");
-        $stmt->bind_param('sss', $name, $slug, $description);
-        if ($stmt->execute()) {
+    if ($name && $slug) { // if the name and slug are not empty
+        $stmt = $conn->prepare("INSERT INTO categories (name, slug, description) VALUES (?, ?, ?)"); // insert the category into the database
+        $stmt->bind_param('sss', $name, $slug, $description); // bind the parameters
+        if ($stmt->execute()) { // if the query is executed successfully
             $msg = 'success';
         } else {
             $msg = 'error';
@@ -27,20 +27,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_category'])) {
 }
 
 // حذف تصنيف
-if (isset($_GET['delete'])) {
-    $id = (int) $_GET['delete'];
-    $countStmt = $conn->prepare("SELECT COUNT(*) FROM articles WHERE category_id = ?");
-    $countStmt->bind_param('i', $id);
-    $countStmt->execute();
-    $articleCount = $countStmt->get_result()->fetch_row()[0];
+if (isset($_GET['delete'])) { // if the get delete is set
+    $id = (int) $_GET['delete']; // cast the get delete to int
+    $countStmt = $conn->prepare("SELECT COUNT(*) FROM articles WHERE category_id = ?"); // select the count of articles in the category
+    $countStmt->bind_param('i', $id); // bind the parameters
+    $countStmt->execute(); // execute the query
+    $articleCount = $countStmt->get_result()->fetch_row()[0]; // fetch the count of articles
     if ($articleCount > 0) {
         $msg = 'has_articles';
     } else {
-        $delStmt = $conn->prepare("DELETE FROM categories WHERE id = ?");
-        $delStmt->bind_param('i', $id);
-        $delStmt->execute();
-        header('Location: categories.php?msg=deleted');
-        exit;
+        $delStmt = $conn->prepare("DELETE FROM categories WHERE id = ?"); // delete the category from the database
+        $delStmt->bind_param('i', $id); // bind the parameters
+        $delStmt->execute(); // execute the query
+        header('Location: categories.php?msg=deleted'); // redirect to categories page
+        exit; // exit
     }
 }
 
@@ -83,7 +83,7 @@ $categories = $conn->query("
                 <div class="alert alert-success">تم إضافة التصنيف بنجاح</div>
             <?php elseif ($msg === 'has_articles'): ?>
                 <div class="alert alert-error">لا يمكن حذف تصنيف يحتوي على مقالات</div>
-            <?php elseif (isset($_GET['msg']) && $_GET['msg'] === 'deleted'): ?>
+            <?php elseif (isset($_GET['msg']) && $_GET['msg'] === 'deleted'): ?> <!-- if the get message is deleted -->
                 <div class="alert alert-success">تم حذف التصنيف بنجاح</div>
             <?php endif; ?>
 
@@ -133,6 +133,7 @@ $categories = $conn->query("
                                     <tr>
                                         <td><?= $cat['id'] ?></td>
                                         <td><strong><?= htmlspecialchars($cat['name']) ?></strong></td>
+                                        <!--  htmlspecialchars is used to prevent xss attacks -->
                                         <td dir="ltr"><code><?= htmlspecialchars($cat['slug']) ?></code></td>
                                         <td><?= $cat['article_count'] ?></td>
                                         <td>

@@ -34,7 +34,6 @@ $recentComments = $conn->query("
     ORDER BY c.created_at DESC LIMIT 5
 ")->fetch_all(MYSQLI_ASSOC);
 
-// Monthly publishing stats for Chart.js — DATE_FORMAT groups articles by year-month
 $monthlyStats = $conn->query("
     SELECT DATE_FORMAT(published_at, '%Y-%m') AS month_key,
            DATE_FORMAT(published_at, '%m/%Y') AS month_label,
@@ -45,11 +44,9 @@ $monthlyStats = $conn->query("
     ORDER BY month_key ASC
 ")->fetch_all(MYSQLI_ASSOC);
 
-// array_column extracts a single column from a 2D array into a flat array
 $chartLabels = array_column($monthlyStats, 'month_label');
 $chartData = array_column($monthlyStats, 'count');
 
-// إحصائيات المشاهدات الشهرية
 $monthlyViews = $conn->query("
     SELECT DATE_FORMAT(published_at, '%Y-%m') AS month_key,
            DATE_FORMAT(published_at, '%m/%Y') AS month_label,
@@ -62,6 +59,7 @@ $monthlyViews = $conn->query("
 
 $viewsLabels = array_column($monthlyViews, 'month_label');
 $viewsData = array_column($monthlyViews, 'total_views');
+
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -76,6 +74,7 @@ $viewsData = array_column($monthlyViews, 'total_views');
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
     <!-- Apply dark theme immediately before page renders to prevent white flash (FOUC) -->
     <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
 </head>
@@ -227,16 +226,16 @@ $viewsData = array_column($monthlyViews, 'total_views');
                     <div class="card-header">
                         <h2><i class="fa-solid fa-chart-bar"></i> المقالات المنشورة شهرياً</h2>
                     </div>
-                    <div class="card-body" style="padding: 20px;">
-                        <canvas id="articlesChart" height="200"></canvas>
+                    <div class="card-body" style="padding: 20px; position: relative; height: 350px; width: 100%;">
+                        <canvas id="articlesChart"></canvas>
                     </div>
                 </div>
                 <div class="dashboard-card">
                     <div class="card-header">
                         <h2><i class="fa-solid fa-chart-line"></i> المشاهدات الشهرية</h2>
                     </div>
-                    <div class="card-body" style="padding: 20px;">
-                        <canvas id="viewsChart" height="200"></canvas>
+                    <div class="card-body" style="padding: 20px; position: relative; height: 350px; width: 100%;">
+                        <canvas id="viewsChart"></canvas>
                     </div>
                 </div>
             </div>
@@ -250,13 +249,11 @@ $viewsData = array_column($monthlyViews, 'total_views');
         const tickColor = isDark ? '#94a3b8' : '#666';
         const legendColor = isDark ? '#e2e8f0' : '#333';
 
-        // ── مخطط المقالات المنشورة ──
         const ctx1 = document.getElementById('articlesChart');
         if (ctx1) {
             new Chart(ctx1, {
                 type: 'bar',
                 data: {
-                    // json_encode converts PHP arrays to JavaScript arrays inline
                     labels: <?= json_encode($chartLabels) ?>,
                     datasets: [{
                         label: 'عدد المقالات',
@@ -269,6 +266,7 @@ $viewsData = array_column($monthlyViews, 'total_views');
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: false,
                     plugins: { legend: { labels: { color: legendColor, font: chartFont } } },
                     scales: {
                         y: { beginAtZero: true, ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } },
@@ -278,10 +276,8 @@ $viewsData = array_column($monthlyViews, 'total_views');
             });
         }
 
-        // ── مخطط المشاهدات الشهرية ──
         const ctx2 = document.getElementById('viewsChart');
         if (ctx2) {
-            // createLinearGradient creates a vertical fade effect for the area chart fill
             const gradient = ctx2.getContext('2d').createLinearGradient(0, 0, 0, 300);
             gradient.addColorStop(0, isDark ? 'rgba(212, 160, 23, 0.35)' : 'rgba(212, 160, 23, 0.25)');
             gradient.addColorStop(1, 'rgba(212, 160, 23, 0)');
@@ -305,6 +301,7 @@ $viewsData = array_column($monthlyViews, 'total_views');
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: false,
                     plugins: { legend: { labels: { color: legendColor, font: chartFont } } },
                     scales: {
                         y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } },

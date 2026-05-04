@@ -7,7 +7,8 @@ require_once '../includes/db.php';
 require_once '../includes/functions.php';
 
 // Start session (needed for potential future CSRF checks)
-if (session_status() === PHP_SESSION_NONE) session_start();
+if (session_status() === PHP_SESSION_NONE)
+    session_start();
 
 // Initialize default response
 $response = ['success' => false, 'message' => ''];
@@ -16,22 +17,23 @@ $response = ['success' => false, 'message' => ''];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Parse the JSON request body
     $data = json_decode(file_get_contents('php://input'), true);
-    
+
     // Extract and sanitize form fields
-    $article_id = (int)($data['article_id'] ?? 0);
-    $name       = clean($data['name'] ?? '');
-    $email      = clean($data['email'] ?? '');
-    $comment    = clean($data['comment'] ?? '');
-    $rating     = (int)($data['rating'] ?? 0);
+    $article_id = (int) ($data['article_id'] ?? 0);
+    $name = clean($data['name'] ?? '');
+    $email = clean($data['email'] ?? '');
+    $comment = clean($data['comment'] ?? '');
+    $rating = (int) ($data['rating'] ?? 0);
 
     // Validate rating range (must be 1-5, otherwise set to NULL)
-    if ($rating < 1 || $rating > 5) $rating = null;
+    if ($rating < 1 || $rating > 5)
+        $rating = null;
 
     // Validate required fields and insert the comment
     if ($article_id && $name && $comment) {
         $stmt = $conn->prepare("INSERT INTO comments (article_id, name, email, comment, rating) VALUES (?, ?, ?, ?, ?)");
         $stmt->bind_param('isssi', $article_id, $name, $email, $comment, $rating);
-        
+
         if ($stmt->execute()) {
             $response = ['success' => true, 'message' => 'تم إرسال تعليقك بنجاح وسيُنشر بعد المراجعة'];
         } else {

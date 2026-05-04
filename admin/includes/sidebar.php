@@ -16,7 +16,7 @@ $is_admin = isset($_SESSION['admin_role']) && $_SESSION['admin_role'] === 'admin
 
 <!-- Shared admin sidebar; admin.js toggles the .open class for the mobile drawer. -->
 <aside class="admin-sidebar" id="admin-sidebar">
-    <!-- Branding stays inside the drawer so the mobile admin menu has context when opened. -->
+
     <div class="sidebar-header">
         <div class="sidebar-logo"><i class="fa-regular fa-newspaper"></i></div>
         <span class="sidebar-title">بلادنا اليوم</span>

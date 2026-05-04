@@ -4,7 +4,7 @@ require_once 'auth-check.php';
 require_once '../includes/db.php';
 
 // Get and validate the article ID from the URL
-$id = (int)($_GET['id'] ?? 0);
+$id = (int) ($_GET['id'] ?? 0);
 
 if ($id > 0) {
     // Delete the article using a prepared statement

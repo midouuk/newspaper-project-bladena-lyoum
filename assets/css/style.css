@@ -258,7 +258,7 @@ ol {
 .breaking-dot {
     width: 8px;
     height: 8px;
-    background: var(--red-light);
+    background: red;
     border-radius: 50%;
     animation: pulse-dot 1.5s ease-in-out infinite;
 }
@@ -343,7 +343,8 @@ ol {
     border-bottom: none;
     /* backdrop-filter: blur() creates a frosted glass effect by blurring content behind this element */
     backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px); /* Safari support */
+    -webkit-backdrop-filter: blur(20px);
+    /* Safari support */
     position: relative;
     z-index: 2;
 }
@@ -351,6 +352,7 @@ ol {
 .header-top {
     display: flex;
     align-items: center;
+
     justify-content: space-between;
     padding: 10px 0;
     gap: 20px;
@@ -735,7 +737,7 @@ ol {
 }
 
 .carousel-card:hover .carousel-image img {
-    transform: scale(1.04);
+    transform: scale(10);
 }
 
 .carousel-image .cat-badge {
@@ -1032,6 +1034,7 @@ ol {
 }
 
 @media (min-width: 900px) {
+
     /* On wider screens the hero card becomes a split media/text treatment. */
     .news-card.hero-card>a {
         display: flex;

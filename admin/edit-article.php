@@ -6,10 +6,10 @@ require_once '../includes/functions.php';
 $id = (int) ($_GET['id'] ?? 0);
 
 // Fetch article
-$stmt = $conn->prepare("SELECT * FROM articles WHERE id = ?");
-$stmt->bind_param('i', $id);
-$stmt->execute();
-$article = $stmt->get_result()->fetch_assoc();
+$stmt = $conn->prepare("SELECT * FROM articles WHERE id = ?"); // get the article from the database
+$stmt->bind_param('i', $id); // bind the id parameter
+$stmt->execute(); // execute the query
+$article = $stmt->get_result()->fetch_assoc(); // fetch the article as an associative array
 
 if (!$article) {
     header('Location: articles.php');
@@ -25,21 +25,21 @@ if (!$is_admin && $article['admin_id'] != $_SESSION['admin_id']) {
 $msg = '';
 $msgType = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = clean($_POST['title']);
-    $content = cleanHTML($_POST['content']);
-    $summary = clean($_POST['summary']);
-    $category_id = (int) $_POST['category_id'];
-    $author = clean($_POST['author'] ?: 'المحرر');
-    $is_featured = isset($_POST['is_featured']) ? 1 : 0;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { // if the request method is POST
+    $title = clean($_POST['title']); // clean the title
+    $content = cleanHTML($_POST['content']); // clean the content we do cleanHTML because the content is HTML from Quill Editor which is not safe to display without sanitization
+    $summary = clean($_POST['summary']); // clean the summary
+    $category_id = (int) $_POST['category_id']; // cast the category id to integer
+    $author = clean($_POST['author'] ?: 'المحرر'); // clean the author or set it to المحرر if it is empty
+    $is_featured = isset($_POST['is_featured']) ? 1 : 0; // isset checks if the variable is set and is not null
     $is_breaking = isset($_POST['is_breaking']) ? 1 : 0;
-    $status = in_array($_POST['status'], ['published', 'draft']) ? $_POST['status'] : 'draft';
+    $status = in_array($_POST['status'], ['published', 'draft']) ? $_POST['status'] : 'draft'; // in_array checks if the value exists in the array
 
-    $image = $article['image'];
-    if (!empty($_FILES['image']['name'])) {
-        $newImage = uploadImage($_FILES['image']);
-        if ($newImage) {
-            $image = $newImage;
+    $image = $article['image']; // if the image is not changed, keep the old image
+    if (!empty($_FILES['image']['name'])) { // if the image is changed, upload the new image
+        $newImage = uploadImage($_FILES['image']); // upload the new image
+        if ($newImage) { // if the new image is uploaded successfully
+            $image = $newImage; // set the new image
         } else {
             $msg = 'خطأ في رفع الصورة';
             $msgType = 'error';

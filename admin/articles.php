@@ -6,18 +6,18 @@ require_once '../includes/functions.php';
 
 // حذف مقال
 if (isset($_GET['delete'])) {
-    $id = (int) $_GET['delete'];
+    $id = (int) $_GET['delete']; // (int) is used to cast the variable to an integer to prevent sql injection and secure the website from hacking
 
     // Ownership check
     $can_delete = true;
     if (!$is_admin) {
-        $check = $conn->query("SELECT admin_id FROM articles WHERE id = $id")->fetch_assoc();
-        if (!$check || $check['admin_id'] != $_SESSION['admin_id']) {
+        $check = $conn->query("SELECT admin_id FROM articles WHERE id = $id")->fetch_assoc(); // fetch_assoc() is used to fetch the result as an associative array
+        if (!$check || $check['admin_id'] != $_SESSION['admin_id']) { // if the user is not an admin or the admin id is not the same as the user id cant delete
             $can_delete = false;
         }
     }
 
-    if ($can_delete) {
+    if ($can_delete) {  // if the user is an admin or the admin id is the same as the user id can delete
         $conn->query("DELETE FROM comments WHERE article_id = $id"); // Delete child comments first to avoid FK constraint errors
         $stmt = $conn->prepare("DELETE FROM articles WHERE id = ?");
         $stmt->bind_param('i', $id);
@@ -30,12 +30,12 @@ if (isset($_GET['delete'])) {
 }
 
 // إجراءات جماعية
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bulk_action'], $_POST['selected'])) {
-    if ($_POST['bulk_action'] === 'delete') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bulk_action'], $_POST['selected'])) { // if the request method is post and the bulk action and selected are set
+    if ($_POST['bulk_action'] === 'delete') { // if the bulk action is delete
         // array_map('intval', ...) converts all selected IDs to integers for safe SQL usage
         $ids = array_map('intval', $_POST['selected']);
-        foreach ($ids as $id) {
-            $can_delete = true;
+        foreach ($ids as $id) { // loop through all the selected ids
+            $can_delete = true; // set can_delete to true
             if (!$is_admin) {
                 $check = $conn->query("SELECT admin_id FROM articles WHERE id = $id")->fetch_assoc();
                 if (!$check || $check['admin_id'] != $_SESSION['admin_id'])
@@ -60,7 +60,7 @@ $where = $filter === 'all' ? '1=1' : "a.status = '$filter'";
 
 // Role-based filtering
 if (!$is_admin) {
-    $where .= " AND a.admin_id = " . (int) $_SESSION['admin_id'];
+    $where .= " AND a.admin_id = " . (int) $_SESSION['admin_id']; // if the user is not an admin add this condition to the where clause to show only his articles
 }
 
 $articles = $conn->query("
@@ -154,6 +154,7 @@ $articles = $conn->query("
                                                         class="fa-solid fa-circle"
                                                         style="color:#e74c3c;font-size:10px;"></i></span><?php endif; ?>
                                             <?= truncateText(htmlspecialchars($art['title']), 50) ?>
+                                            <!-- truncate text if too long, if the article is featured or breaking it will show a badge -->
                                         </div>
                                     </td>
                                     <td><?= htmlspecialchars($art['category_name']) ?></td>
@@ -164,7 +165,9 @@ $articles = $conn->query("
                                         </span>
                                     </td>
                                     <td><?= number_format($art['views']) ?></td>
+                                    <!-- display views with commas, if the number is too large it will be formatted with commas-->
                                     <td><small><?= formatDateAr($art['published_at']) ?></small></td>
+                                    <!-- date of the article-->
                                     <td>
                                         <div class="action-buttons">
                                             <a href="edit-article.php?id=<?= $art['id'] ?>" class="btn-sm btn-edit"
