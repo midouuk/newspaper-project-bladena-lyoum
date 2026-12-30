@@ -1,0 +1,3896 @@
+/* =============================================
+   LPOOZA GAMES — التصميم الرئيسي
+   LPOOZA GAMES Video Games Blog — Main Stylesheet
+   ============================================= */
+
+/* ── Variables ── */
+/* Design tokens used by public pages and shared widgets.
+   Prefer updating these before introducing one-off colors, spacing, or font stacks. */
+:root {
+    --primary: #2d1b69;
+    --primary-light: #5b3fd9;
+    --primary-dark: #190f3f;
+    --accent: #f5c518;
+    --accent-light: #ffe047;
+    --accent-dark: #c99700;
+    --red: #d81b60;
+    --red-light: #ff3377;
+    --green: #10b981;
+    --bg: #f3f2f8;
+    --bg-card: #ffffff;
+    --bg-dark: #110d24;
+    --text: #1f1d2e;
+    --text-light: #5a5570;
+    --text-muted: #8b85a1;
+    --border: #e0dceb;
+    --border-light: #eeebf5;
+    --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.04);
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(0, 0, 0, 0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.18s ease;
+    --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+    --font-heading: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', sans-serif;
+    --max-width: 1280px;
+    --focus-ring: 0 0 0 3px rgba(91, 63, 217, 0.15);
+}
+
+/* Dark theme overrides using a data attribute selector [data-theme="dark"].
+   This approach is more robust than toggling a class on the body,
+   allowing strict CSS specificity and easier JS state management. */
+[data-theme="dark"] {
+    --bg: #0a0717;
+    --bg-card: #14102b;
+    --bg-dark: #0d091f;
+    --text: #f0eef9;
+    --text-light: #a7a0c4;
+    --text-muted: #726a94;
+    --border: #2a234d;
+    --border-light: #1e1838;
+    --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+    --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.8), 0 2px 12px rgba(245, 197, 24, 0.15);
+}
+
+[data-theme="dark"] .site-header {
+    background: rgba(20, 16, 43, 0.88);
+    border-bottom: none;
+}
+
+[data-theme="dark"] .main-nav {
+    background: rgba(15, 10, 36, 0.96);
+}
+
+[data-theme="dark"] .search-overlay,
+[data-theme="dark"] .nav-overlay {
+    background: var(--bg-card);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .widget-title,
+[data-theme="dark"] .section-title,
+[data-theme="dark"] .article-title,
+[data-theme="dark"] .logo h1,
+[data-theme="dark"] .news-card:hover .card-body h3 {
+    color: var(--text);
+}
+
+[data-theme="dark"] .read-more,
+[data-theme="dark"] .breadcrumb a,
+[data-theme="dark"] .breadcrumb-current,
+[data-theme="dark"] .breadcrumb-sep,
+[data-theme="dark"] .meta-stats span,
+[data-theme="dark"] .article-meta time,
+[data-theme="dark"] .date-info {
+    color: var(--text-light);
+}
+
+[data-theme="dark"] .news-card {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+    filter: drop-shadow(0 4px 10px rgba(245, 197, 24, 0.08));
+}
+
+/* ── Reset & Base ── */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+}
+
+body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.85;
+    letter-spacing: 0.1px;
+    direction: rtl;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+}
+
+/*
+    The transition applies smooth color fading globally.
+    body.theme-transition is dynamically added via JavaScript during the toggle
+    to avoid heavy transition overhead on every element permanently.
+*/
+body.theme-transition * {
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease !important;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: var(--transition-fast);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ── Selection ── */
+::selection {
+    background: var(--primary);
+    color: white;
+}
+
+/* ── Reading Progress Bar ── */
+/* Reading Progress Bar:
+   The width of this pseudo-element is manipulated in JS via element.style.width.
+   The linear-gradient creates a dynamic visual effect that fills as you scroll. */
+.reading-progress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    z-index: 9999;
+    transition: width 0.1s linear;
+}
+
+/* ── Back to Top ── */
+.back-to-top {
+    position: fixed;
+    bottom: 28px;
+    left: 28px;
+    width: 44px;
+    height: 44px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 12px rgba(91, 63, 217, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+}
+
+.back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.back-to-top:hover {
+    background: var(--accent);
+    color: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+/* ── Breaking News Bar ── */
+.breaking-bar {
+    background: linear-gradient(135deg, #b81252 0%, #d81b60 55%, #7c3aed 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    height: 42px;
+    position: relative;
+    z-index: 100;
+}
+
+.breaking-label {
+    background: var(--primary-dark);
+    color: var(--accent);
+    padding: 0 22px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    position: relative;
+    z-index: 2;
+    letter-spacing: 1px;
+}
+
+.breaking-label::after {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    background: var(--primary-dark);
+    transform: skewX(-12deg);
+}
+
+.breaking-dot {
+    width: 8px;
+    height: 8px;
+    background: red;
+    border-radius: 50%;
+    animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.4;
+        transform: scale(0.8);
+    }
+}
+
+.ticker-wrapper {
+    flex: 1;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    mask-image: linear-gradient(to left, transparent, black 40px, black calc(100% - 40px), transparent);
+    -webkit-mask-image: linear-gradient(to left, transparent, black 40px, black calc(100% - 40px), transparent);
+}
+
+.ticker-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    white-space: nowrap;
+    animation: ticker-scroll 30s linear infinite;
+    padding: 0 24px;
+}
+
+.ticker-content a {
+    color: white;
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+
+.ticker-content a:hover {
+    color: var(--accent-light);
+}
+
+.ticker-content .separator {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 0.55rem;
+}
+
+/* @keyframes defines a reusable animation sequence.
+   This one scrolls the breaking news text horizontally on loop. */
+@keyframes ticker-scroll {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* ── Site Header Wrap (sticky unit) ── */
+/* position: sticky keeps the header fixed at top once you scroll past it,
+   unlike position: fixed, it still flows in the document normally */
+.site-header-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    transition: box-shadow 0.3s ease;
+}
+
+.site-header-wrap.scrolled {
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* ── Site Header ── */
+.site-header {
+    background: rgba(255, 255, 255, 0.85);
+    border-bottom: none;
+    /* backdrop-filter: blur() creates a frosted glass effect by blurring content behind this element */
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    /* Safari support */
+    position: relative;
+    z-index: 2;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+
+    justify-content: space-between;
+    padding: 10px 0;
+    gap: 20px;
+}
+
+.date-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-light);
+    font-size: 0.84rem;
+    min-width: 160px;
+}
+
+.date-info .date-icon {
+    color: var(--primary);
+    font-size: 0.9rem;
+}
+
+.logo {
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.logo h1 {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+
+}
+
+.logo-tagline {
+    font-size: 0.73rem;
+    color: var(--accent-dark);
+    margin-top: 2px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 160px;
+    justify-content: flex-end;
+}
+
+.header-socials {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 12px;
+    margin-left: 6px;
+    border-left: 1px solid var(--border-light);
+}
+
+.header-socials a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    transition: var(--transition);
+}
+
+.header-socials a:hover {
+    color: var(--primary);
+    background: var(--bg);
+}
+
+.search-toggle,
+.theme-toggle {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-light);
+    transition: var(--transition);
+}
+
+.search-toggle:hover,
+.theme-toggle:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* Hidden by default on desktop; responsive.css turns this into the mobile drawer trigger. */
+/* Mobile Menu Toggle */
+.mobile-menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px;
+}
+
+.mobile-menu-toggle span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: var(--transition);
+}
+
+/* Header search is absolutely positioned under .site-header, so it opens without
+   pushing the navigation or article content down the page. */
+/* Search Overlay */
+.search-overlay {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 16px 20px;
+    box-shadow: var(--shadow-lg);
+    border-top: 1px solid var(--border-light);
+    z-index: 200;
+    animation: slideDown 0.25s ease;
+}
+
+.search-overlay.active {
+    display: block;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.search-form-overlay {
+    display: flex;
+    max-width: 580px;
+    margin: 0 auto;
+    gap: 10px;
+}
+
+/* The overlay search uses the same RTL direction as page forms to match Arabic input flow. */
+.search-form-overlay input {
+    flex: 1;
+    padding: 12px 18px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-family: var(--font);
+    direction: rtl;
+    transition: var(--transition);
+    background: var(--bg);
+}
+
+.search-form-overlay input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+    box-shadow: var(--focus-ring);
+}
+
+.search-form-overlay button[type="submit"] {
+    padding: 12px 24px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.search-form-overlay button[type="submit"]:hover {
+    background: var(--primary-dark);
+}
+
+.search-close {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 8px;
+    transition: var(--transition-fast);
+}
+
+.search-close:hover {
+    color: var(--red);
+}
+
+/* ── Main Navigation ── */
+.main-nav {
+    background: rgba(45, 27, 105, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 80;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Horizontal scrolling keeps long category lists usable on medium screens before
+   the full off-canvas mobile menu takes over. */
+.nav-list {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.nav-list::-webkit-scrollbar {
+    display: none;
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.8);
+    padding: 13px 20px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    white-space: nowrap;
+    position: relative;
+    display: block;
+    letter-spacing: 0.2px;
+}
+
+/* Active and hover states share the same underline so server-rendered current-page
+   state looks identical to pointer interaction. */
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: white;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.nav-link.active::after,
+.nav-link:hover::after {
+    transform: scaleX(1);
+}
+
+/* ── Main Content ── */
+.main-content {
+    padding: 28px 24px;
+}
+
+/* ── Trending Carousel ── */
+.trending-section {
+    margin-bottom: 36px;
+}
+
+.trending-section .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+}
+
+.carousel-controls {
+    display: flex;
+    gap: 8px;
+    margin-right: auto;
+}
+
+.carousel-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 0.85rem;
+}
+
+.carousel-btn:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(91, 63, 217, 0.2);
+}
+
+.trending-carousel {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    margin-top: 16px;
+}
+
+/* The carousel viewport clips neighboring slides while JS moves .carousel-track. */
+.trending-carousel {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    margin-top: 16px;
+}
+
+.carousel-track {
+    display: flex;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+}
+
+.carousel-slide {
+    min-width: 100%;
+    width: 100%;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.carousel-card {
+    display: flex;
+    flex-direction: row;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-light);
+    text-decoration: none;
+    color: inherit;
+    min-height: 280px;
+    transition: var(--transition);
+}
+
+.carousel-card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+/* Fixed media height keeps the carousel stable as articles with different image ratios rotate. */
+.carousel-image {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    max-height: 400px;
+    min-height: 400px;
+    background: var(--bg);
+}
+
+.carousel-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Crop to fill the fixed carousel frame without distorting uploaded images. */
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.carousel-card:hover .carousel-image img {
+    transform: scale(1.06);
+}
+
+.carousel-image .cat-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+}
+
+.carousel-rank {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    color: var(--primary-dark);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    z-index: 2;
+    box-shadow: 0 4px 12px rgba(245, 197, 24, 0.3);
+}
+
+/* min-width: 0 lets the clamped title and summary shrink inside the flex row. */
+.carousel-body {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.carousel-body h3 {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.55;
+    margin-bottom: 10px;
+    color: var(--text);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.carousel-body p {
+    font-size: 0.92rem;
+    color: var(--text-light);
+    line-height: 1.7;
+    margin-bottom: 14px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.carousel-body .card-meta {
+    margin-top: auto;
+}
+
+.carousel-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.carousel-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    background: var(--border);
+    cursor: pointer;
+    transition: var(--transition);
+    padding: 0;
+}
+
+.carousel-dot.active {
+    background: var(--accent);
+    width: 28px;
+    border-radius: 10px;
+}
+
+.carousel-dot:hover {
+    background: var(--primary-light);
+}
+
+/* ── Featured Article ── */
+/* The lead story is image-first: text is anchored in the gradient overlay below. */
+.featured-section {
+    margin-bottom: 36px;
+}
+
+.featured-article {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+}
+
+/* Fixed height gives the homepage a strong first viewport and prevents layout jumps
+   when uploaded featured images have inconsistent dimensions. */
+.featured-image {
+    position: relative;
+    height: 480px;
+    background: var(--primary-dark);
+    overflow: hidden;
+}
+
+.featured-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.featured-article:hover .featured-image img {
+    transform: scale(1.04);
+}
+
+/* Fallback used when an article has no image, matching the same visual weight as a photo. */
+.featured-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    font-size: 5rem;
+    color: rgba(255, 255, 255, 0.15);
+}
+
+/* Dark-to-transparent gradient protects Arabic headlines over busy uploaded photos. */
+.featured-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 36px 40px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 65%, transparent 100%);
+    color: white;
+}
+
+.featured-overlay h2 {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.45;
+    margin: 10px 0;
+}
+
+.featured-summary {
+    font-size: 0.95rem;
+    opacity: 0.88;
+    line-height: 1.65;
+    max-width: 600px;
+}
+
+.featured-meta {
+    display: flex;
+    gap: 18px;
+    margin-top: 14px;
+    font-size: 0.82rem;
+    opacity: 0.75;
+}
+
+.featured-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.featured-meta i {
+    font-size: 0.9em;
+}
+
+/* ── Category Badge ── */
+/* Category badges are reused across carousel, cards, article pages, and related links. */
+.cat-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--primary-dark);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    transition: var(--transition-fast);
+}
+
+.cat-badge-lg {
+    padding: 6px 20px;
+    font-size: 0.82rem;
+}
+
+.cat-badge-sm {
+    padding: 3px 10px;
+    font-size: 0.68rem;
+}
+
+/* ── Content Layout ── */
+/* CSS Grid: creates a two-column layout with the main content taking all remaining space (1fr)
+   and the sidebar fixed at 320px width */
+.content-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 36px;
+    align-items: start;
+}
+
+/* ── Section Block ── */
+/* Section headers pair a fixed title with a flexible rule so Arabic headings stay compact. */
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.section-title {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+/* Decorative underline belongs to the heading, not the full rule, so it remains visible
+   when the section line is hidden or compressed. */
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 40px;
+    height: 3px;
+    background: var(--accent);
+}
+
+.title-icon {
+    font-size: 1em;
+    color: var(--accent);
+}
+
+.section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to left, transparent, var(--border));
+    margin-top: 10px;
+}
+
+/* ── News Grid ── */
+/* auto-fill makes the home/category/search card grid adapt without extra breakpoints. */
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+/* Cards are intentionally self-contained because the same markup appears on multiple pages. */
+.news-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    filter: drop-shadow(0 0 0 rgba(245, 197, 24, 0));
+    transition: all 0.4s ease;
+    border: 1px solid var(--border-light);
+}
+
+.news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-color: rgba(0, 0, 0, 0.05);
+}
+
+/* ── Hero Editorial Card ── */
+/* The first article in a list can span the full grid to create editorial hierarchy. */
+.news-card.hero-card {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+
+    /* On wider screens the hero card becomes a split media/text treatment. */
+    .news-card.hero-card>a {
+        display: flex;
+        flex-direction: row;
+        height: 100%;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .news-card.hero-card .card-image {
+        flex: 1.2;
+        padding-top: 0;
+        height: auto;
+        min-height: 380px;
+    }
+
+    .news-card.hero-card .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 40px;
+    }
+
+    .news-card.hero-card .card-body h3 {
+        font-size: 2rem;
+        line-height: 1.4;
+        margin-bottom: 16px;
+    }
+
+    .news-card.hero-card .card-body p {
+        font-size: 1.1rem;
+        margin-bottom: 24px;
+    }
+}
+
+/* Card images use a hard height so every card row aligns even with mixed upload ratios. */
+.card-image {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+/* Subtle overlay appears only on hover, giving photos depth without reducing readability. */
+.card-image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.15) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.news-card:hover .card-image::after {
+    opacity: 1;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.news-card:hover .card-image img {
+    transform: scale(1.06);
+}
+
+.card-image .cat-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #eef1f5 0%, #e4e8ed 100%);
+    font-size: 2.5rem;
+    color: var(--text-muted);
+    opacity: 0.4;
+}
+
+.card-body {
+    padding: 18px 20px;
+}
+
+/* Title and summary clamps protect card height when article text is long. */
+.card-body h3 {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.55;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.2s ease;
+}
+
+.news-card:hover .card-body h3 {
+    color: var(--primary);
+}
+
+.card-body p {
+    font-size: 0.86rem;
+    color: var(--text-light);
+    line-height: 1.65;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Read More Link */
+.read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 12px;
+    transition: var(--transition);
+}
+
+.read-more i {
+    transition: transform 0.25s ease;
+    font-size: 0.7em;
+}
+
+.read-more:hover {
+    color: var(--accent-dark);
+}
+
+.read-more:hover i {
+    transform: translateX(-4px);
+}
+
+/* Metadata can wrap because author/date/view combinations vary by template. */
+.card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.77rem;
+    color: var(--text-muted);
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-light);
+}
+
+.card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.card-meta i {
+    font-size: 0.8em;
+    color: var(--primary-light);
+}
+
+/* ── Sidebar ── */
+/* Sticky sidebar starts below the sticky header stack to avoid covering navigation. */
+.sidebar {
+    position: sticky;
+    top: 140px;
+}
+
+/* Sidebar widgets share the same surface treatment as cards but remain visually quieter. */
+.sidebar-widget {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--accent);
+    position: relative;
+}
+
+.widget-title {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Most Read */
+/* Ranked stories reserve a fixed number column so titles line up cleanly. */
+.most-read-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.most-read-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-light);
+    transition: var(--transition-fast);
+}
+
+.most-read-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.most-read-item:first-child {
+    padding-top: 0;
+}
+
+/* The rank badge is fixed-size so double-digit ranks do not push titles around. */
+.read-rank {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.most-read-item:nth-child(1) .read-rank {
+    background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+}
+
+.most-read-item a {
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.most-read-item a:hover {
+    color: var(--primary);
+}
+
+.most-read-item small {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    display: block;
+}
+
+/* Category Tags */
+/* Tags wrap freely because the category count can change from the database. */
+.category-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.category-tag {
+    background: var(--bg);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition: var(--transition);
+}
+
+.category-tag:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* ── Article Page ── */
+.article-page {
+    padding: 24px;
+    padding-top: 20px;
+}
+
+/* Breadcrumb */
+/* Breadcrumbs wrap but the current item truncates, which keeps long article titles tidy. */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    background: var(--bg-card);
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-light);
+}
+
+.breadcrumb a {
+    transition: var(--transition-fast);
+}
+
+.breadcrumb a:hover {
+    color: var(--primary);
+}
+
+.breadcrumb-sep {
+    color: var(--border);
+    font-size: 0.9em;
+}
+
+/* Current breadcrumb item can shrink inside the flex row without forcing overflow. */
+.breadcrumb-current {
+    color: var(--primary);
+    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Article Layout */
+/* Narrow article measure improves Arabic reading comfort compared with the full page width. */
+.article-layout {
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.article-header {
+    margin-bottom: 28px;
+    padding-bottom: 4px;
+    border-bottom: 3px solid var(--accent);
+}
+
+.article-title {
+    font-family: var(--font-heading);
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1.5;
+    color: var(--primary-dark);
+    margin: 14px 0 20px;
+}
+
+/* Article metadata is split between author details and computed stats; flex-wrap keeps it safe. */
+.article-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.meta-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.author-avatar {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.meta-author strong {
+    display: block;
+    font-size: 0.92rem;
+}
+
+.meta-author time {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.meta-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 0.84rem;
+    color: var(--text-light);
+}
+
+.meta-stats span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.reading-time {
+    background: rgba(91, 63, 217, 0.06);
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Article Figure */
+.article-figure {
+    margin: 28px 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.article-image {
+    width: 100%;
+    border-radius: var(--radius);
+}
+
+/* Article Summary */
+/* Summary block acts as a standfirst and uses a right border to respect RTL reading direction. */
+.article-summary {
+    background: linear-gradient(135deg, var(--bg) 0%, rgba(91, 63, 217, 0.04) 100%);
+    padding: 20px 24px;
+    border-radius: var(--radius);
+    border-right: 4px solid var(--accent);
+    margin-bottom: 28px;
+    font-size: 1.02rem;
+    line-height: 1.75;
+    color: var(--text);
+    font-weight: 500;
+}
+
+/* Article Content */
+/* Quill outputs rich HTML, so these rules normalize generated paragraphs, lists, links, and images. */
+.article-content {
+    font-size: 1.05rem;
+    line-height: 2;
+    color: var(--text);
+    margin-bottom: 28px;
+}
+
+.article-content img {
+    display: block;
+    margin: 16px auto;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+}
+
+/* Center paragraphs that contain an uploaded image from the Quill editor. */
+.article-content p:has(img) {
+    text-align: center;
+}
+
+/* Keep browser list markers instead of Quill pseudo-markers so nested RTL lists stay aligned. */
+.article-content ul,
+.article-content ol {
+    padding-right: 2em;
+    /* RTL — indent from the right */
+    padding-left: 0;
+    margin: 12px 0;
+    list-style-position: outside;
+}
+
+.article-content li::before {
+    display: none !important;
+}
+
+.article-content ul li {
+    list-style-type: disc;
+}
+
+.article-content ol li {
+    list-style-type: decimal;
+}
+
+.article-content li {
+    margin-bottom: 6px;
+    line-height: 1.7;
+    display: list-item;
+}
+
+/* Quill uses these specific indent classes for nested lists saved from the admin editor. */
+.article-content .ql-indent-1 {
+    padding-right: 3em;
+}
+
+.article-content .ql-indent-2 {
+    padding-right: 6em;
+}
+
+.article-content .ql-indent-3 {
+    padding-right: 9em;
+}
+
+.article-content a {
+    color: var(--primary-light);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    font-weight: 600;
+}
+
+.article-content a:hover {
+    color: var(--primary);
+    text-decoration-thickness: 2px;
+}
+
+[data-theme="dark"] .article-content a {
+    color: var(--accent);
+}
+
+[data-theme="dark"] .article-content a:hover {
+    color: var(--accent-light);
+}
+
+.article-content p+p {
+    margin-top: 0.5em;
+}
+
+/* Share Section */
+/* Social share links are a compact grid on desktop and collapse in responsive.css. */
+.share-section {
+    background: var(--bg);
+    padding: 24px;
+    border-radius: var(--radius);
+    margin: 32px 0;
+    border: 1px solid var(--border-light);
+    text-align: center;
+}
+
+.share-section h4 {
+    font-size: 0.92rem;
+    margin-bottom: 14px;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.share-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.share-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: white;
+    transition: var(--transition);
+}
+
+.share-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+.share-facebook {
+    background: #1877f2;
+}
+
+.share-x {
+    background: #0f1419;
+}
+
+.share-whatsapp {
+    background: #25d366;
+}
+
+/* Section Headings with Gold Separator */
+.related-section,
+.comments-section {
+    margin-top: 36px;
+}
+
+.section-heading {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 20px 0;
+}
+
+.section-heading::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--accent);
+}
+
+.section-heading i {
+    color: var(--accent);
+}
+
+/* Related Articles */
+/* Related cards are intentionally smaller than main news cards to keep the article page focused. */
+.related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.related-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    border: 1px solid var(--border-light);
+}
+
+.related-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+}
+
+.related-image {
+    height: 140px;
+    overflow: hidden;
+}
+
+.related-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s ease;
+}
+
+.related-card:hover .related-image img {
+    transform: scale(1.05);
+}
+
+.related-body {
+    padding: 14px;
+}
+
+.related-body h4 {
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.45;
+    margin: 6px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--text);
+    transition: color 0.2s ease;
+}
+
+.related-card:hover .related-body h4 {
+    color: var(--primary);
+}
+
+.related-body small {
+    color: var(--text-muted);
+    font-size: 0.74rem;
+}
+
+/* ── Comments Section ── */
+.comments-count {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+/* Comment Form */
+/* Public comment form is styled as a section inside the article flow, not a separate modal. */
+.comment-form {
+    background: var(--bg);
+    padding: 24px;
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    border: 1px solid var(--border-light);
+}
+
+.comment-form h3 {
+    font-size: 1.05rem;
+    margin-bottom: 20px;
+    color: var(--primary);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Two-column identity fields become one column on mobile in responsive.css. */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+
+/* Shared form controls here affect comments, search/auth pages, and public widgets. */
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 11px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    font-family: var(--font);
+    direction: rtl;
+    transition: var(--transition);
+    background: white;
+    color: var(--text);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--focus-ring);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Star Rating */
+/* Star labels behave as the visible control while hidden radios keep the value accessible to JS. */
+.rating-select {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.rating-select>label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* row-reverse makes the pure-CSS sibling selector fill stars in the visual RTL order. */
+.stars-input {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 4px;
+}
+
+/* Inputs are hidden because labels provide the clickable star surface. */
+.stars-input input {
+    display: none;
+}
+
+.star-label {
+    font-size: 1.7rem;
+    color: #d4d9df;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    line-height: 1;
+}
+
+.stars-input input:checked~.star-label,
+.star-label:hover,
+.star-label:hover~.star-label {
+    color: var(--accent);
+}
+
+.btn-submit {
+    padding: 12px 36px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-submit:hover {
+    transform: translateY(-1px);
+}
+
+.btn-submit:active {
+    transform: translateY(0);
+}
+
+/* Comment Cards */
+/* New AJAX comments are inserted into this list before moderation, so the card style supports
+   both persisted comments and the temporary pending state. */
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.comment-card {
+    background: var(--bg-card);
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--border-light);
+    transition: var(--transition);
+}
+
+.comment-card:hover {
+    box-shadow: var(--shadow);
+    border-color: var(--border);
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+/* Avatar uses the commenter initial generated in PHP/JS, so fixed dimensions prevent shifting. */
+.commenter-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.commenter-info strong {
+    display: block;
+    font-size: 0.92rem;
+}
+
+.comment-date {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.comment-stars {
+    margin-right: auto;
+    font-size: 0.85rem;
+}
+
+.comment-body {
+    font-size: 0.93rem;
+    line-height: 1.75;
+    color: var(--text);
+}
+
+.no-comments {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+}
+
+.no-comments-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 12px;
+    opacity: 0.4;
+}
+
+/* ── Alerts ── */
+.alert {
+    padding: 14px 20px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.alert-success {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.alert-error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* ── Category Page ── */
+.category-header-block {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 36px 40px;
+    border-radius: var(--radius-lg);
+    margin: 28px 0 30px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.category-header-block::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+}
+
+.page-title {
+    font-family: var(--font-heading);
+    font-size: 1.9rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    position: relative;
+}
+
+.category-desc {
+    opacity: 0.8;
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+    position: relative;
+}
+
+.article-count {
+    background: rgba(255, 255, 255, 0.12);
+    padding: 5px 18px;
+    border-radius: 20px;
+    font-size: 0.84rem;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ── Search Page ── */
+.search-page-header {
+    text-align: center;
+    padding: 36px 0 28px;
+}
+
+.search-page-header .page-title {
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.search-page-form {
+    max-width: 520px;
+    margin: 20px auto 0;
+    display: flex;
+    gap: 10px;
+}
+
+.search-page-form input {
+    flex: 1;
+    padding: 13px 20px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-family: var(--font);
+    direction: rtl;
+    transition: var(--transition);
+    background: white;
+}
+
+.search-page-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--focus-ring);
+}
+
+.search-page-form button {
+    padding: 13px 28px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.search-page-form button:hover {
+    background: var(--primary-dark);
+}
+
+.search-results-info {
+    margin-bottom: 24px;
+    padding: 14px 20px;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--border-light);
+    font-size: 0.9rem;
+}
+
+.results-count {
+    color: var(--accent-dark);
+    font-weight: 700;
+}
+
+/* ── No Results ── */
+.no-results-box {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+
+.no-results-icon {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 16px;
+    opacity: 0.35;
+}
+
+.no-results-box h3 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-weight: 700;
+}
+
+/* ── Pagination ── */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 40px 0;
+}
+
+.page-link {
+    padding: 10px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+    transition: var(--transition);
+}
+
+.page-link:hover,
+.page-link.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(91, 63, 217, 0.2);
+}
+
+/* ── Weather — Premium Redesign ── */
+
+/* Hero Header */
+.weather-hero {
+    position: relative;
+    text-align: center;
+    padding: 60px 20px 50px;
+    margin: -20px -20px 0;
+    overflow: hidden;
+    border-radius: 0 0 30px 30px;
+    background: linear-gradient(135deg, #190f3f 0%, #4c1d95 55%, #7c3aed 100%);
+}
+
+.weather-hero-bg {
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='rgba(255,255,255,0.05)' d='M0,224L48,213.3C96,203,192,181,288,186.7C384,192,480,224,576,229.3C672,235,768,213,864,186.7C960,160,1056,128,1152,128C1248,128,1344,160,1392,176L1440,192L1440,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") bottom/cover no-repeat;
+}
+
+.weather-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.weather-hero-icon {
+    font-size: 3rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 16px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.weather-hero h1 {
+    color: white;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.weather-hero p {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.95rem;
+}
+
+/* Full Page Grid
+   auto-fit lets the weather page fill wide screens while collapsing cleanly on tablets. */
+.weather-grid-full {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    padding: 40px 0;
+}
+
+/* =============================================
+   Premium Weather – Refined Design
+   ============================================= */
+
+/* Full-page weather cards: the gradient is set inline from weather.js per city temperature. */
+.weather-card-full {
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    color: white;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    transition: transform 0.3s ease, box-shadow 0.3s;
+    padding: 24px;
+}
+
+.weather-card-full:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+}
+
+.wc-card-shimmer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent 40%, rgba(255, 255, 255, 0.08) 50%, transparent 60%);
+    animation: shimmerMove 3s infinite;
+    pointer-events: none;
+}
+
+@keyframes shimmerMove {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.wc-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+/* أيقونة رئيسية بلون ذهبي دافئ */
+.wc-icon-wrap {
+    font-size: 2.2rem;
+    width: 56px;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFD700;
+}
+
+.weather-card-full .wc-icon-wrap i {
+    color: #FFD700;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.wc-temp-wrap {
+    display: flex;
+    flex-direction: column;
+}
+
+.wc-temp {
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.wc-unit {
+    font-size: 1rem;
+    margin-left: 4px;
+}
+
+.wc-city {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.wc-desc {
+    font-size: 0.9rem;
+    opacity: 0.85;
+    margin: 0 0 14px;
+}
+
+.wc-meta {
+    display: flex;
+    gap: 18px;
+    font-size: 0.83rem;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.wc-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* أشرطة توقعات ملونة */
+.wc-forecast-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.forecast-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+}
+
+.bar-day {
+    min-width: 45px;
+    font-weight: 500;
+}
+
+.bar-bg {
+    flex: 1;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Forecast bars use the same cold-to-hot scale in full cards and the homepage mini widget. */
+.bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, #4facfe, #f5af19, #f12711);
+    border-radius: 4px;
+    transition: all 0.5s ease;
+    box-shadow: 0 0 6px rgba(245, 175, 25, 0.4);
+}
+
+.bar-temps {
+    min-width: 60px;
+    text-align: left;
+}
+
+/* Homepage weather widget: compact version of the full weather page cards. */
+.weather-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mini-main-card {
+    border-radius: 20px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+    color: white;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* weather.js applies these classes while swapping the selected city in the mini widget. */
+.card-switching-out {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+}
+
+.card-switching-in {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+    animation: cardFadeIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes cardFadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.mini-main-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.mini-icon-wrap {
+    font-size: 1.8rem;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFD700;
+}
+
+.mini-icon-wrap i {
+    color: #FFD700;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.mini-city {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.mini-temp {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-left: auto;
+}
+
+.mini-desc {
+    font-size: 0.82rem;
+    opacity: 0.85;
+    margin-bottom: 12px;
+}
+
+.mini-meta {
+    display: flex;
+    gap: 10px;
+    font-size: 0.75rem;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.mini-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* أشرطة التوقعات في الويدجت */
+.mini-forecast-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mini-forecast-bars .forecast-bar-row {
+    font-size: 0.78rem;
+}
+
+.mini-forecast-bars .bar-day {
+    min-width: 40px;
+}
+
+.mini-forecast-bars .bar-bg {
+    height: 6px;
+}
+
+.mini-forecast-bars .bar-fill {
+    background: linear-gradient(90deg, #4facfe, #f5af19, #f12711);
+}
+
+/* City chips scroll horizontally so the sidebar widget stays narrow on the homepage. */
+.city-chips-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+}
+
+.city-chip {
+    flex: 0 0 auto;
+    min-width: 95px;
+    height: 100px;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+    scroll-snap-align: start;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 14px 8px;
+}
+
+
+
+.city-chip:active {
+    transform: translateY(0) scale(0.95);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.chip-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.9;
+    z-index: 0;
+}
+
+.chip-icon {
+    font-size: 1.6rem;
+    color: #FFD700;
+    z-index: 1;
+    margin-bottom: 8px;
+    /* Extra separation keeps the icon from crowding the city label. */
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.chip-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: white;
+    z-index: 1;
+}
+
+.chip-temp {
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+    z-index: 1;
+}
+
+/* Loading state shown before api/weather.php returns city forecasts. */
+.weather-loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+
+.spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 14px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Weather source note at the bottom of the full weather page. */
+.weather-footer-info {
+    padding: 10px 0 40px;
+}
+
+.weather-info-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.weather-info-card i {
+    color: var(--accent-dark);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.weather-info-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+[data-theme="dark"] .weather-info-card {
+    background: var(--card-bg);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+.weather-empty,
+.weather-error {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 30px;
+    font-size: 0.95rem;
+}
+
+.weather-error {
+    color: #e74c3c;
+}
+
+.weather-empty i,
+.weather-error i {
+    margin-left: 8px;
+}
+
+/* ── Login Page ── */
+/* Auth screens use a full-height centered layout separate from the newspaper content grid. */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #110d24 0%, #2d1b69 60%, #4c1d95 100%);
+    padding: 20px;
+    position: relative;
+}
+
+/* Decorative pattern is pointer-events:none so it never blocks form interaction. */
+.login-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    z-index: 2;
+}
+
+.login-box {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 40px 36px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-logo {
+    font-size: 2.8rem;
+    margin-bottom: 8px;
+    color: var(--primary);
+}
+
+.login-header h1 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.login-header p {
+    color: var(--text-muted);
+    font-size: 0.86rem;
+}
+
+.login-form .form-group {
+    margin-bottom: 20px;
+}
+
+.input-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* Icon is absolutely positioned inside the input; padding-right reserves its space in RTL. */
+.input-icon span {
+    position: absolute;
+    right: 14px;
+    font-size: 1rem;
+    pointer-events: none;
+    color: var(--text-muted);
+}
+
+.input-icon input {
+    padding-right: 44px;
+}
+
+.btn-login {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 8px;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(91, 63, 217, 0.28);
+}
+
+.btn-login:active {
+    transform: translateY(0);
+}
+
+.login-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-light);
+}
+
+.login-footer a {
+    color: var(--primary);
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+
+.login-footer a:hover {
+    color: var(--accent-dark);
+}
+
+/* ── Footer ── */
+.site-footer {
+    background: var(--bg-dark);
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 60px;
+    position: relative;
+}
+
+.footer-wave {
+    color: var(--bg-dark);
+    margin-top: -1px;
+}
+
+.footer-wave svg {
+    display: block;
+    width: 100%;
+    height: 50px;
+}
+
+/* Footer uses a wider first column for the site description and narrower navigation columns. */
+.footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    padding: 44px 0 36px;
+}
+
+.footer-logo {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 12px;
+}
+
+.footer-about p {
+    font-size: 0.86rem;
+    line-height: 1.75;
+    opacity: 0.65;
+}
+
+.footer-social {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.social-link {
+    width: 38px;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.social-link:hover {
+    background: var(--accent);
+    color: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.social-youtube {
+    font-size: 1.1rem;
+}
+
+.footer-col h3 {
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent);
+    display: inline-block;
+}
+
+.footer-links li {
+    margin-bottom: 8px;
+}
+
+.footer-links a {
+    font-size: 0.86rem;
+    opacity: 0.6;
+    transition: var(--transition-fast);
+    display: inline-block;
+}
+
+/* Hover nudges links to the right, matching RTL direction instead of the usual LTR left nudge. */
+.footer-links a:hover {
+    opacity: 1;
+    color: var(--accent);
+    padding-right: 6px;
+}
+
+.footer-contact li {
+    font-size: 0.86rem;
+    opacity: 0.6;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-contact i {
+    color: var(--accent);
+    width: 16px;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 18px 0;
+    text-align: center;
+    font-size: 0.82rem;
+    opacity: 0.5;
+}
+
+.footer-bottom strong {
+    color: var(--accent);
+    opacity: 1;
+}
+
+/* ── Char counter ── */
+/* Character counters are numeric, so LTR direction keeps digit ordering readable in Arabic UI. */
+.char-counter {
+    display: block;
+    text-align: left;
+    font-size: 0.75rem;
+    margin-top: 4px;
+    direction: ltr;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* ── Quill Editor Frontend Adjustments ── */
+/* Frontend article content keeps Quill's editor typography without exposing editor chrome. */
+.ql-editor {
+    direction: rtl;
+    text-align: right;
+    font-family: inherit;
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+/* =============================================
+   LPOOZA GAMES — Bilingual Gaming Blog Components
+   ============================================= */
+
+/* Brand Wordmark (English geometric font inside RTL header) */
+.brand-wordmark {
+    font-family: 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif !important;
+    font-size: 1.85rem;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.15;
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    box-shadow: 0 4px 12px rgba(91, 63, 217, 0.35);
+}
+
+.brand-primary {
+    color: var(--primary);
+}
+
+.brand-accent {
+    color: var(--accent-dark);
+    font-weight: 700;
+}
+
+[data-theme="dark"] .brand-primary {
+    color: #f0eef9;
+}
+
+[data-theme="dark"] .brand-accent {
+    color: var(--accent);
+}
+
+[data-theme="dark"] .footer-logo span,
+.footer-logo span {
+    color: var(--accent);
+}
+
+.footer-logo i {
+    color: var(--accent);
+    margin-right: 6px;
+}
+
+/* Breaking Ticker game pill */
+.ticker-game {
+    display: inline-block;
+    background: rgba(245, 197, 24, 0.2);
+    border: 1px solid rgba(245, 197, 24, 0.45);
+    color: var(--accent-light);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+}
+
+.nav-link-deals i {
+    color: var(--accent);
+    margin-left: 4px;
+}
+
+/* Login brand accent */
+.login-header h1 {
+    font-family: 'Space Grotesk', var(--font-heading);
+    letter-spacing: 0.5px;
+}
+
+.login-header h1 span {
+    color: var(--accent-dark);
+}
+
+[data-theme="dark"] .login-box {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+[data-theme="dark"] .login-header h1 {
+    color: var(--text);
+}
+
+[data-theme="dark"] .login-header h1 span {
+    color: var(--accent);
+}
+
+[data-theme="dark"] .login-logo {
+    color: var(--accent);
+}
+
+[data-theme="dark"] .login-footer a {
+    color: #a792ff;
+}
+
+/* Featured Badges & Game Pills */
+.featured-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.game-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(45, 27, 105, 0.85);
+    backdrop-filter: blur(8px);
+    color: #f0eef9;
+    border: 1px solid rgba(245, 197, 24, 0.4);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.game-pill i {
+    color: var(--accent);
+}
+
+.game-pill-lg {
+    padding: 6px 16px;
+    font-size: 0.84rem;
+}
+
+.score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(135deg, var(--accent) 0%, #ffdf5d 100%);
+    color: var(--primary-dark);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(245, 197, 24, 0.35);
+}
+
+.meta-sources {
+    color: var(--accent-light);
+    font-weight: 600;
+}
+
+/* Card Game Title, Score Badge & Source Chips */
+.card-score-badge {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.card-score-sm {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    bottom: 8px;
+    left: 8px;
+}
+
+.card-game-title {
+    display: inline-block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--primary-light);
+    background: rgba(91, 63, 217, 0.08);
+    padding: 2px 9px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+[data-theme="dark"] .card-game-title {
+    color: #c4b5fd;
+    background: rgba(124, 99, 240, 0.16);
+}
+
+.related-game-title {
+    display: block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--primary-light);
+    margin-top: 6px;
+}
+
+[data-theme="dark"] .related-game-title {
+    color: #c4b5fd;
+}
+
+.card-sources-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.source-chip-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: var(--bg);
+    color: var(--text-light);
+    border: 1px solid var(--border);
+}
+
+.source-chip-sm i {
+    color: var(--primary-light);
+    font-size: 0.72rem;
+}
+
+[data-theme="dark"] .source-chip-sm i {
+    color: var(--accent);
+}
+
+.source-chip-more {
+    background: rgba(245, 197, 24, 0.16);
+    border-color: rgba(245, 197, 24, 0.45);
+    color: var(--primary-dark);
+}
+
+[data-theme="dark"] .source-chip-more {
+    color: var(--accent);
+}
+
+/* Article Page: Game Info Card */
+.game-info-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-right: 4px solid var(--primary-light);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 20px 0 24px;
+    box-shadow: var(--shadow);
+    flex-wrap: wrap;
+}
+
+.game-info-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 28px;
+    flex: 1;
+}
+
+.game-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.gi-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.gi-label i {
+    color: var(--accent-dark);
+}
+
+[data-theme="dark"] .gi-label i {
+    color: var(--accent);
+}
+
+.gi-val {
+    font-family: 'Space Grotesk', var(--font);
+    font-size: 0.94rem;
+    color: var(--text);
+}
+
+.gi-source-link {
+    font-family: 'Space Grotesk', var(--font);
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--primary-light);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.gi-source-link:hover {
+    color: var(--accent-dark);
+    text-decoration: underline;
+}
+
+[data-theme="dark"] .gi-source-link {
+    color: #c4b5fd;
+}
+
+.game-score-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 82px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+    color: white;
+    border: 2px solid var(--accent);
+    box-shadow: 0 6px 18px rgba(45, 27, 105, 0.35);
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+.gs-value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+}
+
+.gs-out {
+    font-size: 0.72rem;
+    opacity: 0.75;
+    margin-top: 2px;
+}
+
+.gs-label {
+    font-size: 0.62rem;
+    letter-spacing: 1.2px;
+    opacity: 0.9;
+    margin-top: 3px;
+}
+
+/* Article Page: Multi-Source Game Links Section */
+.game-sources-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 32px 0;
+    box-shadow: var(--shadow);
+}
+
+.sources-intro {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin: -8px 0 18px;
+}
+
+.game-sources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+}
+
+.source-link-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: var(--transition);
+    color: var(--text);
+}
+
+.source-link-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary-light);
+    box-shadow: 0 6px 18px rgba(91, 63, 217, 0.16);
+    background: var(--bg-card);
+}
+
+.slc-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.source-steam .slc-icon { background: linear-gradient(135deg, #1b2838, #2a475e); }
+.source-epic .slc-icon { background: linear-gradient(135deg, #1f1c2c, #423c6e); }
+.source-gog .slc-icon { background: linear-gradient(135deg, #581c87, #7e22ce); }
+.source-playstation .slc-icon { background: linear-gradient(135deg, #003087, #0070d1); }
+.source-xbox .slc-icon { background: linear-gradient(135deg, #0e5a0e, #107c10); }
+.source-nintendo .slc-icon { background: linear-gradient(135deg, #99000d, #e60012); }
+.source-youtube .slc-icon { background: linear-gradient(135deg, #991b1b, #ef4444); }
+.source-ign .slc-icon { background: linear-gradient(135deg, #991b1b, #bf1313); }
+.source-metacritic .slc-icon { background: linear-gradient(135deg, #92400e, #d97706); }
+.source-itch .slc-icon { background: linear-gradient(135deg, #9f1239, #fa5c5c); }
+
+.slc-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.slc-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.slc-type {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.slc-price {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    background: var(--accent);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.slc-arrow {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+}
+
+.source-link-card:hover .slc-arrow {
+    color: var(--primary-light);
+    transform: translate(-2px, -2px);
+}
+
+/* Sidebar Widget Header Link */
+.widget-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+}
+
+.widget-title-row .widget-title {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.widget-more-link {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--primary-light);
+    white-space: nowrap;
+}
+
+.widget-more-link:hover {
+    color: var(--accent-dark);
+}
+
+[data-theme="dark"] .widget-more-link {
+    color: var(--accent);
+}
+
+/* Releases & Deals Mini Widget */
+.deals-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mini-store-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mini-store-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.mini-type-label {
+    font-size: 0.7rem;
+    opacity: 0.8;
+}
+
+.mini-deal-badge {
+    margin-right: auto;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    font-family: 'Space Grotesk', var(--font);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.mini-deal-badge.free {
+    background: var(--accent);
+    color: var(--primary-dark);
+}
+
+.mini-game-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 10px 0 6px;
+    line-height: 1.3;
+    color: #fff;
+}
+
+.mini-deal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.mini-price {
+    font-family: 'Space Grotesk', var(--font);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.mini-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    transition: var(--transition-fast);
+}
+
+.mini-open-btn:hover {
+    background: var(--accent);
+    color: var(--primary-dark);
+    border-color: var(--accent);
+}
+
+.store-mini-chip {
+    border: 2px solid transparent;
+    background: none;
+    font-family: inherit;
+}
+
+.store-mini-chip.active {
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px rgba(245, 197, 24, 0.35);
+}
+
+/* Releases & Deals Full Page */
+.deals-hero {
+    position: relative;
+    text-align: center;
+    padding: 58px 20px 48px;
+    margin-top: 18px;
+    overflow: hidden;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #190f3f 0%, #3b1f8c 55%, #6d28d9 100%);
+    box-shadow: var(--shadow-lg);
+}
+
+.deals-hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 20% 20%, rgba(245, 197, 24, 0.22), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(216, 27, 96, 0.22), transparent 45%);
+    pointer-events: none;
+}
+
+.deals-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.deals-hero-icon {
+    font-size: 2.8rem;
+    color: var(--accent);
+    margin-bottom: 14px;
+    animation: float 3s ease-in-out infinite;
+}
+
+.deals-hero h1 {
+    font-family: var(--font-heading);
+    color: white;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.deals-hero p {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.96rem;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.stores-strip {
+    margin: 26px 0 18px;
+}
+
+.stores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.store-dir-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 16px;
+    border-radius: var(--radius);
+    color: white;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.store-dir-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.store-bg-steam { background: linear-gradient(135deg, #1b2838, #2a475e); }
+.store-bg-epic { background: linear-gradient(135deg, #1f1c2c, #3d346b); }
+.store-bg-gog { background: linear-gradient(135deg, #4c1d95, #7e22ce); }
+.store-bg-playstation { background: linear-gradient(135deg, #003087, #0070d1); }
+.store-bg-xbox { background: linear-gradient(135deg, #0e5a0e, #107c10); }
+.store-bg-nintendo { background: linear-gradient(135deg, #99000d, #e60012); }
+
+.sdc-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.sdc-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.sdc-info strong {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.96rem;
+}
+
+.sdc-info small {
+    font-size: 0.72rem;
+    opacity: 0.82;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sdc-ext {
+    font-size: 0.78rem;
+    opacity: 0.75;
+}
+
+/* Filters */
+.deals-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 22px 0 28px;
+    box-shadow: var(--shadow-xs);
+}
+
+.filter-group,
+.store-chips-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.deals-filter-btn,
+.store-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.deals-filter-btn:hover,
+.store-filter-chip:hover {
+    border-color: var(--primary-light);
+    color: var(--primary-light);
+}
+
+.deals-filter-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.store-filter-chip.active {
+    background: var(--accent);
+    color: var(--primary-dark);
+    border-color: var(--accent);
+}
+
+/* Deals Cards Grid */
+.deals-grid-full {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
+    padding-bottom: 24px;
+}
+
+.deal-card-full {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition);
+}
+
+.deal-card-full:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.dcf-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 18px;
+    color: white;
+}
+
+.dcf-store {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.dcf-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.deal-type-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.deal-badge-free {
+    background: #10b981;
+}
+
+.deal-discount {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--primary-dark);
+}
+
+.deal-discount.free {
+    background: #ffe047;
+}
+
+.dcf-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.dcf-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    text-align: right;
+}
+
+.dcf-platform {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.dcf-summary {
+    font-size: 0.87rem;
+    color: var(--text-light);
+    line-height: 1.65;
+    margin-bottom: 14px;
+}
+
+.dcf-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    margin-bottom: 14px;
+}
+
+.deal-price-row {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.deal-price-now {
+    font-family: 'Space Grotesk', var(--font);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--green);
+}
+
+.deal-price-old {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.deal-date {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.dcf-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 700;
+    transition: var(--transition-fast);
+}
+
+.dcf-cta:hover {
+    background: var(--primary-light);
+    color: white;
+}
+
+.deals-loading,
+.deals-empty-state,
+.deals-error,
+.deals-empty {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-muted);
+    grid-column: 1 / -1;
+}
+
+.deals-empty-state i {
+    font-size: 2.5rem;
+    opacity: 0.35;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.deals-footer-info {
+    padding: 10px 0 40px;
+}
+
+.deals-info-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+}
+
+.deals-info-card i {
+    color: var(--accent-dark);
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .deals-info-card i {
+    color: var(--accent);
+}
+
+.deals-info-card p {
+    font-size: 0.86rem;
+    color: var(--text-light);
+    margin: 0;
+}
+
+/* Dark theme search input fix */
+[data-theme="dark"] .search-form-overlay input,
+[data-theme="dark"] .search-page-form input {
+    background: var(--bg);
+    color: var(--text);
+    border-color: var(--border);
+}

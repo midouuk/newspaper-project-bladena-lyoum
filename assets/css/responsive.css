@@ -1,0 +1,453 @@
+/* =============================================
+   الاستجابة للشاشات — Responsive
+   ============================================= */
+
+/* Tablet breakpoint: collapse article/sidebar layouts before the navigation becomes a drawer. */
+@media (max-width: 1024px) {
+    /* Main content takes the full width before the sidebar becomes too narrow to read. */
+    .content-layout {
+        grid-template-columns: 1fr;
+    }
+
+    /* Sidebar widgets return to normal document flow once there is no side column. */
+    .sidebar {
+        position: static;
+    }
+
+    /* Footer moves from four columns to two while preserving scan-friendly groups. */
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    .featured-image {
+        height: 380px;
+    }
+
+    .featured-overlay h2 {
+        font-size: 1.6rem;
+    }
+
+    /* Carousel card switches from side-by-side to stacked, so image height becomes explicit. */
+    .carousel-card {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .carousel-image {
+        flex: 1 1 auto;
+        max-width: 100%;
+        width: 100%;
+        min-height: 320px;
+        max-height: 320px;
+    }
+
+    .carousel-body {
+        flex: 1 1 auto;
+        max-width: 100%;
+        width: 100%;
+        padding: 20px 24px;
+    }
+
+    .carousel-body h3 {
+        font-size: 1.15rem;
+    }
+
+    .related-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Header items wrap before the mobile drawer appears, avoiding cramped logo/actions. */
+    .header-top {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .date-info {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        margin-top: 4px;
+    }
+
+    .header-actions {
+        order: 2;
+        min-width: auto;
+    }
+
+    .content-layout {
+        gap: 28px;
+    }
+}
+
+/* Mobile breakpoint: switch navigation to an off-canvas drawer and simplify dense content. */
+@media (max-width: 768px) {
+    /* At this size the viewport itself becomes the max layout width. */
+    :root {
+        --max-width: 100%;
+    }
+
+    .container {
+        padding: 0 16px;
+    }
+
+    .mobile-menu-toggle {
+        display: flex;
+    }
+
+    /* JS toggles .open on this nav; right:-100% keeps it completely off-screen. */
+    .main-nav {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 280px;
+        height: 100vh;
+        background: var(--primary-dark);
+        z-index: 200;
+        transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        padding-top: 60px;
+        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .main-nav.open {
+        right: 0;
+    }
+
+    .nav-list {
+        flex-direction: column;
+        gap: 0;
+        padding: 20px 0;
+    }
+
+    /* Vertical nav links need separators because the desktop underline is disabled below. */
+    .nav-link {
+        padding: 14px 24px;
+        font-size: 0.95rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-link::after {
+        display: none;
+    }
+
+    .nav-link.active {
+        background: rgba(255, 255, 255, 0.08);
+        border-right: 3px solid var(--accent);
+    }
+
+    /* Overlay is inserted by main.js and blocks background interaction while the drawer is open. */
+    .nav-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 190;
+        backdrop-filter: blur(2px);
+    }
+
+    .nav-overlay.active {
+        display: block;
+    }
+
+    /* Featured and carousel media are shortened so headlines remain visible above the fold. */
+    .featured-image {
+        height: 300px;
+    }
+
+    .carousel-image {
+        min-height: 180px;
+        max-height: 180px;
+    }
+
+    .carousel-body {
+        padding: 16px 18px;
+    }
+
+    .carousel-body h3 {
+        font-size: 1.05rem;
+    }
+
+    .carousel-body p {
+        display: none;
+    }
+
+    /* Hero summaries are hidden on phones so the headline and metadata stay legible. */
+    .featured-overlay {
+        padding: 20px;
+    }
+
+    .featured-overlay h2 {
+        font-size: 1.3rem;
+    }
+
+    .featured-summary {
+        display: none;
+    }
+
+    .featured-meta {
+        gap: 12px;
+        font-size: 0.78rem;
+    }
+
+    /* Public article grids become single-column for predictable vertical scanning. */
+    .news-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    /* Main Content */
+    /* Content padding tightens but keeps a small gutter for card shadows and focus rings. */
+    .main-content {
+        padding: 20px 16px;
+    }
+
+    /* Article Page */
+    /* Article chrome is reduced first; content typography is adjusted separately below. */
+    .article-page {
+        padding: 16px;
+    }
+
+    .article-title {
+        font-size: 1.5rem;
+    }
+
+    .article-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .article-content {
+        font-size: 1rem;
+        line-height: 1.9;
+    }
+
+    .related-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .share-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    /* Comment fields stack to avoid cramped name/email inputs on narrow screens. */
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .comment-form {
+        padding: 20px;
+    }
+
+    .rating-select {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    /* Footer */
+    /* Footer becomes one column because link groups are easier to scan vertically on phones. */
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .footer-wave svg {
+        height: 30px;
+    }
+
+    /* Category Page */
+    /* Category banner loses some radius/padding to avoid feeling like a large card on mobile. */
+    .category-header-block {
+        padding: 24px;
+        border-radius: var(--radius);
+        margin: 20px 0 24px;
+    }
+
+    .page-title {
+        font-size: 1.4rem;
+    }
+
+    /* Search */
+    /* Search form stacks so the input keeps enough width for Arabic queries. */
+    .search-page-form {
+        flex-direction: column;
+    }
+
+    .search-page-header {
+        padding: 28px 0 20px;
+    }
+
+    /* Pagination */
+    /* Pagination wraps instead of shrinking tap targets below a comfortable size. */
+    .pagination {
+        flex-wrap: wrap;
+    }
+
+    /* Keep weather cards compact on mobile while still showing more than one city per row. */
+    .weather-grid-full {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .weather-hero {
+        padding: 40px 16px 35px;
+    }
+
+    .weather-hero h1 {
+        font-size: 1.5rem;
+    }
+
+    /* Breaking bar */
+    /* Label is compressed but the angled edge is scaled with it for the same visual shape. */
+    .breaking-label {
+        padding: 0 14px;
+        font-size: 0.78rem;
+    }
+
+    .breaking-label::after {
+        width: 18px;
+        left: -9px;
+    }
+
+    /* Header chrome is reduced so the sticky masthead does not dominate small screens. */
+    .site-header-wrap {
+        position: sticky;
+        top: 0;
+    }
+
+    .logo h1 {
+        font-size: 1.4rem;
+    }
+
+    .logo-tagline {
+        display: none;
+    }
+
+    .date-info {
+        display: none;
+    }
+
+    .header-actions {
+        min-width: auto;
+    }
+
+    .header-top {
+        padding: 10px 0;
+    }
+
+    .site-header {
+        position: sticky;
+        top: 0;
+    }
+
+    /* Breadcrumb */
+    /* Breadcrumb text gets smaller, but wrapping remains enabled from the base rule. */
+    .breadcrumb {
+        font-size: 0.78rem;
+        margin-bottom: 16px;
+    }
+
+    /* Comments */
+    .comments-title {
+        font-size: 1.05rem;
+    }
+
+    .btn-submit {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Small phones: preserve two weather columns but tighten surrounding hero and article media. */
+@media (max-width: 480px) {
+    /* Two columns is the smallest useful weather layout before cards feel too fragmented. */
+    .weather-grid-full {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .wc-temp {
+        font-size: 2.2rem;
+    }
+
+    .weather-hero {
+        padding: 30px 12px 25px;
+        margin: -10px -10px 0;
+    }
+
+    .weather-hero h1 {
+        font-size: 1.3rem;
+    }
+
+    .featured-image {
+        height: 240px;
+    }
+
+    .featured-overlay h2 {
+        font-size: 1.1rem;
+    }
+
+    .card-image {
+        height: 180px;
+    }
+
+    /* Auth card padding tightens so the form stays centered without vertical scrolling pressure. */
+    .login-box {
+        padding: 28px 20px;
+    }
+
+    .article-title {
+        font-size: 1.3rem;
+    }
+
+    .footer-col h3 {
+        font-size: 0.9rem;
+    }
+}
+
+/* LPOOZA GAMES — Responsive overrides for bilingual gaming cards & deals hub */
+@media (max-width: 768px) {
+    .brand-wordmark {
+        font-size: 1.35rem;
+    }
+
+    .brand-icon {
+        width: 30px;
+        height: 30px;
+        font-size: 0.92rem;
+    }
+
+    .game-info-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .game-sources-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .deals-hero {
+        padding: 38px 16px 32px;
+        border-radius: 16px;
+    }
+
+    .deals-hero h1 {
+        font-size: 1.45rem;
+    }
+
+    .stores-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .deals-grid-full {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .stores-grid {
+        grid-template-columns: 1fr;
+    }
+}

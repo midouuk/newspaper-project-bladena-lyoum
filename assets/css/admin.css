@@ -1,0 +1,1957 @@
+/* =============================================
+   لوحة الإدارة — Admin Panel Stylesheet
+   Enhanced Edition
+   ============================================= */
+
+/* Admin design tokens. Sidebar width is shared with .admin-main so the fixed drawer
+   and content column remain aligned. */
+:root {
+    --admin-sidebar-w: 260px;
+    --admin-bg: #f3f2f8;
+    --admin-sidebar-bg: #130e2b;
+    --admin-card: #ffffff;
+    --primary: #2d1b69;
+    --primary-light: #5b3fd9;
+    --primary-dark: #190f3f;
+    --accent: #f5c518;
+    --accent-light: #ffe047;
+    --green: #10b981;
+    --red: #e11d48;
+    --orange: #f39c12;
+    --blue: #3498db;
+    --text: #1f1d2e;
+    --text-light: #5a5570;
+    --text-muted: #8b85a1;
+    --border: #e0dceb;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 8px 25px rgba(0, 0, 0, 0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+
+/* Admin dark mode swaps tokens at the root so existing component selectors keep working. */
+[data-theme="dark"] {
+    --admin-bg: #0a0717;
+    --admin-sidebar-bg: #080514;
+    --admin-card: #14102b;
+    --primary: #7c63f0;
+    --primary-light: #a792ff;
+    --primary-dark: #5b3fd9;
+    --text: #e2e8f0;
+    --text-light: #94a3b8;
+    --text-muted: #64748b;
+    --border: #1e293b;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 25px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Dark Mode: Form Inputs ── */
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group textarea,
+[data-theme="dark"] .form-group select {
+    background: #1a2332;
+    color: #e2e8f0;
+    border-color: #334155;
+}
+
+[data-theme="dark"] .form-group input::placeholder,
+[data-theme="dark"] .form-group textarea::placeholder {
+    color: #64748b;
+}
+
+[data-theme="dark"] .form-group input:focus,
+[data-theme="dark"] .form-group textarea:focus,
+[data-theme="dark"] .form-group select:focus {
+    border-color: #7c63f0;
+    box-shadow: 0 0 0 3px rgba(124, 99, 240, 0.15);
+    background: #1e293b;
+}
+
+/* ── Dark Mode: Tables ── */
+[data-theme="dark"] .admin-table th {
+    background: #111827;
+    color: #94a3b8;
+    border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .admin-table td {
+    color: #e2e8f0;
+    border-bottom-color: #1e293b;
+}
+
+[data-theme="dark"] .admin-table tbody tr:nth-child(even) {
+    background: rgba(30, 41, 59, 0.4);
+}
+
+[data-theme="dark"] .admin-table tbody tr:hover {
+    background: rgba(124, 99, 240, 0.06);
+}
+
+[data-theme="dark"] .admin-table a {
+    color: #a792ff;
+}
+
+[data-theme="dark"] .admin-table a:hover {
+    color: #ffe047;
+}
+
+/* ── Dark Mode: Status Badges ── */
+[data-theme="dark"] .status-published {
+    background: rgba(39, 174, 96, 0.15);
+    color: #6ee7a0;
+}
+
+[data-theme="dark"] .status-draft {
+    background: rgba(243, 156, 18, 0.15);
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .status-pending {
+    background: rgba(243, 156, 18, 0.15);
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .status-approved {
+    background: rgba(39, 174, 96, 0.15);
+    color: #6ee7a0;
+}
+
+[data-theme="dark"] .status-rejected {
+    background: rgba(231, 76, 60, 0.15);
+    color: #fca5a5;
+}
+
+/* ── Dark Mode: Action Buttons ── */
+[data-theme="dark"] .btn-edit {
+    background: rgba(124, 99, 240, 0.15);
+    color: #7dd3fc;
+}
+
+[data-theme="dark"] .btn-edit:hover {
+    background: rgba(124, 99, 240, 0.25);
+}
+
+[data-theme="dark"] .btn-delete {
+    background: rgba(231, 76, 60, 0.15);
+    color: #fca5a5;
+}
+
+[data-theme="dark"] .btn-delete:hover {
+    background: rgba(231, 76, 60, 0.25);
+}
+
+[data-theme="dark"] .btn-view {
+    background: rgba(39, 174, 96, 0.15);
+    color: #6ee7a0;
+}
+
+[data-theme="dark"] .btn-view:hover {
+    background: rgba(39, 174, 96, 0.25);
+}
+
+[data-theme="dark"] .btn-approve {
+    background: rgba(39, 174, 96, 0.15);
+    color: #6ee7a0;
+}
+
+[data-theme="dark"] .btn-approve:hover {
+    background: rgba(39, 174, 96, 0.25);
+}
+
+[data-theme="dark"] .btn-reject {
+    background: rgba(243, 156, 18, 0.15);
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .btn-reject:hover {
+    background: rgba(243, 156, 18, 0.25);
+}
+
+/* ── Dark Mode: Filter Buttons ── */
+[data-theme="dark"] .filter-btn {
+    background: #14102b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .filter-btn:hover,
+[data-theme="dark"] .filter-btn.active {
+    background: #7c63f0;
+    color: #fff;
+    border-color: #7c63f0;
+}
+
+/* ── Dark Mode: Card Headers ── */
+[data-theme="dark"] .card-header {
+    background: linear-gradient(135deg, rgba(124, 99, 240, 0.06), transparent);
+    border-bottom-color: #1e293b;
+}
+
+[data-theme="dark"] .card-link {
+    color: #a792ff;
+}
+
+/* ── Dark Mode: Upload Area ── */
+[data-theme="dark"] .upload-label {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.5), #14102b);
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .upload-label:hover {
+    border-color: #7c63f0;
+    background: rgba(124, 99, 240, 0.06);
+}
+
+[data-theme="dark"] .upload-icon {
+    color: #a792ff;
+}
+
+/* ── Dark Mode: Alerts ── */
+[data-theme="dark"] .alert-success {
+    background: rgba(39, 174, 96, 0.12);
+    color: #6ee7a0;
+    border-color: rgba(39, 174, 96, 0.25);
+}
+
+[data-theme="dark"] .alert-error {
+    background: rgba(231, 76, 60, 0.12);
+    color: #fca5a5;
+    border-color: rgba(231, 76, 60, 0.25);
+}
+
+/* ── Dark Mode: Code elements ── */
+[data-theme="dark"] code {
+    background: #1e293b;
+    color: #fbbf24;
+}
+
+/* ── Dark Mode: Admin Header ── */
+[data-theme="dark"] .admin-header {
+    border-bottom-color: #1e293b;
+}
+
+[data-theme="dark"] .admin-header h1 {
+    color: #e2e8f0;
+}
+
+[data-theme="dark"] .header-date {
+    background: #14102b;
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .sidebar-toggle {
+    color: #e2e8f0;
+    border-color: #334155;
+}
+
+/* ── Dark Mode: Stat Card Icons (keep vibrancy) ── */
+[data-theme="dark"] .stat-primary .stat-icon {
+    background: linear-gradient(135deg, rgba(124, 99, 240, 0.2), rgba(124, 99, 240, 0.06));
+    color: #a792ff;
+}
+
+[data-theme="dark"] .stat-success .stat-icon {
+    background: linear-gradient(135deg, rgba(39, 174, 96, 0.2), rgba(39, 174, 96, 0.06));
+    color: #6ee7a0;
+}
+
+[data-theme="dark"] .stat-warning .stat-icon {
+    background: linear-gradient(135deg, rgba(243, 156, 18, 0.2), rgba(243, 156, 18, 0.06));
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .stat-info .stat-icon {
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.2), rgba(52, 152, 219, 0.06));
+    color: #7dd3fc;
+}
+
+/* ── Dark Mode: Form Card ── */
+[data-theme="dark"] .form-card {
+    background: #14102b;
+    border-color: #1e293b;
+}
+
+[data-theme="dark"] .form-card h3 {
+    color: #e2e8f0;
+    border-bottom-color: #1e293b;
+}
+
+[data-theme="dark"] .check-label:hover {
+    background: #1e293b;
+}
+
+/* ── Dark Mode: Comment Cards ── */
+[data-theme="dark"] .comment-admin-card {
+    border-color: #1e293b;
+}
+
+[data-theme="dark"] .comment-admin-actions {
+    border-top-color: #1e293b;
+}
+
+[data-theme="dark"] .comment-admin-article a {
+    color: #a792ff;
+}
+
+/* ── Admin Theme Toggle Button ── */
+.admin-theme-toggle {
+    background: var(--admin-card);
+    border: 1px solid var(--border);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-light);
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.admin-theme-toggle:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font);
+    background: var(--admin-bg);
+    color: var(--text);
+    line-height: 1.85;
+    letter-spacing: 0.1px;
+    direction: rtl;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+body.theme-transition * {
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease !important;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+::selection {
+    background: var(--primary);
+    color: white;
+}
+
+/* ── Admin Layout ── */
+/* Flex shell lets the fixed sidebar and scrollable content column share the viewport. */
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar stays fixed so admin navigation is always reachable during long table/form pages. */
+/* Fixed sidebar: .admin-main offsets itself with the same --admin-sidebar-w token. */
+.admin-sidebar {
+    width: var(--admin-sidebar-w);
+    background: linear-gradient(180deg, #1e2128 0%, var(--admin-sidebar-bg) 100%);
+    color: white;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    overflow-y: auto;
+    transition: var(--transition);
+}
+
+.sidebar-header {
+    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    position: relative;
+}
+
+/* Header decoration is drawn with a pseudo-element so markup stays clean. */
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+.sidebar-logo {
+    font-size: 2rem;
+    color: var(--accent);
+}
+
+.sidebar-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, white, rgba(255, 255, 255, 0.8));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.sidebar-nav {
+    padding: 16px 0;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: var(--transition);
+    position: relative;
+    margin: 2px 8px;
+    border-radius: var(--radius-sm);
+}
+
+.nav-item:hover {
+    color: white;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-item:hover .nav-icon {
+    color: var(--accent);
+}
+
+/* Active state mirrors the PHP current-page logic in admin/includes/sidebar.php. */
+.nav-item.active {
+    color: white;
+    background: linear-gradient(135deg, rgba(245, 197, 24, 0.15), rgba(245, 197, 24, 0.05));
+    border-right: 3px solid var(--accent);
+}
+
+.nav-item.active .nav-icon {
+    color: var(--accent);
+}
+
+.nav-icon {
+    font-size: 1.1rem;
+    width: 24px;
+    text-align: center;
+    transition: var(--transition);
+}
+
+/* Badge counts come from pending comments/writers queries and should stay compact. */
+.nav-badge {
+    margin-right: auto;
+    background: var(--red);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    animation: pulse-badge 2s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.nav-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 12px 20px;
+}
+
+.nav-logout {
+    margin-top: 8px;
+}
+
+.nav-logout:hover {
+    color: var(--red);
+    background: rgba(231, 76, 60, 0.08);
+}
+
+.nav-logout:hover .nav-icon {
+    color: var(--red);
+}
+
+/* ── Main Content ── */
+/* min-width: 0 prevents wide tables/forms from forcing the flex child past the viewport. */
+.admin-main {
+    flex: 1;
+    margin-right: var(--admin-sidebar-w);
+    padding: 0 30px 40px;
+    min-width: 0;
+}
+
+.admin-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+}
+
+/* Header title uses margin-left:auto because the UI is RTL and action controls sit opposite. */
+.admin-header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-left: auto;
+}
+
+.greeting-emoji {
+    font-size: 1.5rem;
+    margin-left: 8px;
+}
+
+.header-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    background: var(--admin-bg);
+    padding: 6px 14px;
+    border-radius: 20px;
+}
+
+/* Hidden on desktop; responsive admin breakpoint displays this as the sidebar opener. */
+.sidebar-toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--border);
+    font-size: 1.3rem;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text);
+}
+
+/* Quick actions stay outside dashboard cards so repeated admin tasks are reachable first. */
+.quick-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.quick-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+}
+
+.quick-action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.quick-action-add {
+    background: linear-gradient(135deg, var(--green), #219a52);
+    color: white;
+}
+
+.quick-action-add:hover {
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.2);
+}
+
+.quick-action-view {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+}
+
+.quick-action-view:hover {
+    box-shadow: 0 4px 12px rgba(91, 63, 217, 0.2);
+}
+
+.btn-add {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--green), #219a52);
+    color: white;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: var(--transition);
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.2);
+}
+
+.btn-add:hover {
+    background: #219a52;
+    transform: translateY(-1px);
+}
+
+/* ── Stats Grid ── */
+/* Four equal cards are used on desktop dashboard; responsive rules reduce the columns. */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+/* Each stat card owns its accent strip through modifier classes like .stat-primary. */
+.stat-card {
+    background: var(--admin-card);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Accent strip is separated from card content so numbers stay aligned. */
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+}
+
+.stat-primary::before {
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+}
+
+.stat-success::before {
+    background: linear-gradient(90deg, var(--green), #2ecc71);
+}
+
+.stat-warning::before {
+    background: linear-gradient(90deg, var(--orange), #f1c40f);
+}
+
+.stat-info::before {
+    background: linear-gradient(90deg, var(--blue), #5dade2);
+}
+
+.stat-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Icon color intentionally repeats the strip color for fast dashboard scanning. */
+.stat-icon {
+    font-size: 1.6rem;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.stat-primary .stat-icon {
+    background: linear-gradient(135deg, rgba(91, 63, 217, 0.12), rgba(91, 63, 217, 0.04));
+    color: var(--primary);
+}
+
+.stat-success .stat-icon {
+    background: linear-gradient(135deg, rgba(39, 174, 96, 0.12), rgba(39, 174, 96, 0.04));
+    color: var(--green);
+}
+
+.stat-warning .stat-icon {
+    background: linear-gradient(135deg, rgba(243, 156, 18, 0.12), rgba(243, 156, 18, 0.04));
+    color: var(--orange);
+}
+
+.stat-info .stat-icon {
+    background: linear-gradient(135deg, rgba(52, 152, 219, 0.12), rgba(52, 152, 219, 0.04));
+    color: var(--blue);
+}
+
+.stat-num {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+/* ── Dashboard Grid ── */
+/* Dashboard cards are two columns until the 1024px breakpoint makes them stack. */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.dashboard-card {
+    background: var(--admin-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+/* Card header is shared by dashboard lists and admin table/form surfaces. */
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(91, 63, 217, 0.02), transparent);
+}
+
+.card-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-header h2 i {
+    color: var(--accent);
+}
+
+.card-link {
+    font-size: 0.82rem;
+    color: var(--primary-light);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.card-link:hover {
+    color: var(--primary);
+}
+
+.card-body {
+    padding: 20px 24px;
+}
+
+/* ── Admin Table ── */
+/* Horizontal overflow keeps wide admin tables usable instead of shrinking columns too far. */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Header cells avoid wrapping so sort/action columns remain visually stable. */
+.admin-table th {
+    background: linear-gradient(135deg, var(--admin-bg), rgba(240, 242, 245, 0.6));
+    padding: 12px 16px;
+    text-align: right;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-light);
+    white-space: nowrap;
+    border-bottom: 2px solid var(--border);
+}
+
+/* Center utility columns by default; title cells opt back into right alignment below. */
+.admin-table th,
+.admin-table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Article titles need scan-friendly RTL alignment while action/status columns remain centered. */
+.admin-table th.title-col {
+    text-align: right;
+}
+
+.article-title-cell {
+    text-align: right;
+}
+
+.admin-table td {
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.admin-table tbody tr {
+    transition: var(--transition);
+}
+
+.admin-table tbody tr:nth-child(even) {
+    background: rgba(244, 246, 249, 0.5);
+}
+
+/* Row hover is intentionally subtle because tables are dense admin work surfaces. */
+.admin-table tbody tr:hover {
+    background: rgba(91, 63, 217, 0.03);
+}
+
+.admin-table a {
+    color: var(--primary);
+    font-weight: 500;
+}
+
+.admin-table a:hover {
+    color: var(--accent-dark);
+}
+
+.article-title-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.badge-featured,
+.badge-breaking {
+    font-size: 0.8rem;
+}
+
+/* Status Badges */
+/* Status classes map directly to article/comment/writer workflow states from PHP. */
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-published {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-draft {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-approved {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* Action Buttons */
+/* Action buttons appear in dense rows, so whitespace is locked with white-space: nowrap. */
+.action-buttons {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+/* Shared small-button base for edit/delete/view/approve/reject actions. */
+.btn-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+}
+
+.btn-sm:hover {
+    transform: translateY(-1px);
+}
+
+.btn-edit {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.btn-edit:hover {
+    background: #bbdefb;
+}
+
+.btn-delete {
+    background: #fce4ec;
+    color: #c62828;
+}
+
+.btn-delete:hover {
+    background: #f8bbd0;
+}
+
+.btn-view {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.btn-view:hover {
+    background: #c8e6c9;
+}
+
+.btn-approve {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.btn-approve:hover {
+    background: #c8e6c9;
+}
+
+.btn-reject {
+    background: #fff3e0;
+    color: #e65100;
+}
+
+.btn-reject:hover {
+    background: #ffe0b2;
+}
+
+/* ── Filter Bar ── */
+.filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 8px 18px;
+    background: var(--admin-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+    transition: var(--transition);
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* ── Admin Form ── */
+/* Main/sidebar form grid separates article content from publishing metadata and upload controls. */
+.admin-form {
+    margin-bottom: 30px;
+}
+
+/* The right column stays fixed-width so upload and publish controls remain predictable. */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+.form-main,
+.form-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Form cards are stacked panels; margin-bottom creates separation without nesting cards. */
+.form-card {
+    background: var(--admin-card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+}
+
+.form-card h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+
+.required {
+    color: var(--red);
+}
+
+/* Inputs use 2px borders so focus states stay visible in both light and dark themes. */
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    font-family: var(--font);
+    direction: rtl;
+    transition: var(--transition);
+    background: white;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(91, 63, 217, 0.08);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-group small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.form-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+/* Checkbox rows are padded because they are used as click targets, not just labels. */
+.check-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.check-label:hover {
+    background: var(--admin-bg);
+}
+
+.check-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+}
+
+/* Image Upload */
+/* Upload label is styled as the visible drop/select surface for the hidden file input. */
+.image-upload {
+    position: relative;
+}
+
+.upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 30px 20px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    text-align: center;
+    transition: var(--transition);
+    color: var(--text-muted);
+    background: linear-gradient(135deg, rgba(244, 246, 249, 0.5), white);
+}
+
+.upload-label:hover {
+    border-color: var(--primary);
+    background: rgba(91, 63, 217, 0.02);
+}
+
+.upload-icon {
+    font-size: 2rem;
+    color: var(--primary-light);
+}
+
+.upload-label small {
+    font-size: 0.75rem;
+}
+
+/* Preview images are full width to match the eventual article card/cover aspect constraints. */
+.image-preview img {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    margin-top: 12px;
+}
+
+.current-image {
+    margin-bottom: 12px;
+}
+
+.current-image img {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    margin-bottom: 4px;
+}
+
+.current-image small {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+/* Publish button spans the sidebar so the primary submit action is impossible to miss. */
+.btn-publish {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--green) 0%, #219a52 100%);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.2);
+}
+
+.btn-publish:hover {
+    transform: translateY(-1px);
+}
+
+.btn-cancel {
+    display: block;
+    text-align: center;
+    padding: 12px;
+    margin-top: 8px;
+    background: var(--admin-bg);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-light);
+    transition: var(--transition);
+}
+
+.btn-cancel:hover {
+    background: var(--border);
+}
+
+.compact-form .form-group {
+    margin-bottom: 12px;
+}
+
+/* ── Alert ── */
+/* Alert markup is reused by server-rendered responses and admin.js auto-dismiss behavior. */
+.alert {
+    padding: 14px 20px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 30px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.empty-state i {
+    display: block;
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    opacity: 0.3;
+}
+
+/* ── Mini Comment (Dashboard) ── */
+/* Dashboard mini comments are compact summaries; the full moderation view has larger cards below. */
+.mini-comment {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    transition: var(--transition);
+}
+
+.mini-comment:hover {
+    padding-right: 6px;
+}
+
+.mini-comment:last-child {
+    border-bottom: none;
+}
+
+.mini-comment-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.mini-comment-header strong {
+    font-size: 0.88rem;
+}
+
+.mini-comment-header small {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.mini-comment p {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-bottom: 8px;
+}
+
+.mini-comment-actions {
+    display: flex;
+    gap: 6px;
+}
+
+/* ── Comments Admin ── */
+/* Moderation cards use border-right as the status signal to align with RTL reading direction. */
+.comments-admin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Each card border changes by status class, so moderation state is visible at a glance. */
+.comment-admin-card {
+    background: var(--admin-card);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    border-right: 3px solid var(--border);
+    transition: var(--transition);
+}
+
+.comment-admin-card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.comment-admin-card.status-pending {
+    border-right-color: var(--orange);
+}
+
+.comment-admin-card.status-approved {
+    border-right-color: var(--green);
+}
+
+.comment-admin-card.status-rejected {
+    border-right-color: var(--red);
+}
+
+/* Header splits commenter identity from status/action metadata but wraps on small screens. */
+.comment-admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.commenter-info-admin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.commenter-avatar-admin {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.commenter-info-admin strong {
+    display: block;
+    font-size: 0.9rem;
+}
+
+.commenter-info-admin small {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.comment-meta-admin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.comment-admin-article {
+    font-size: 0.82rem;
+    color: var(--text-light);
+    margin-bottom: 10px;
+}
+
+.comment-admin-article a {
+    color: var(--primary);
+    font-weight: 500;
+}
+
+.comment-admin-body {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 10px;
+}
+
+.comment-rating {
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+}
+
+/* Action strip is separated from the comment body so moderation controls are easy to find. */
+.comment-admin-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+/* ── Responsive Admin ── */
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-actions {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-sidebar {
+        transform: translateX(100%);
+        width: 260px;
+    }
+
+    .admin-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .admin-main {
+        margin-right: 0;
+        padding: 0 16px 30px;
+    }
+
+    .sidebar-toggle {
+        display: block;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-num {
+        font-size: 1.4rem;
+    }
+
+    .admin-header {
+        flex-wrap: wrap;
+    }
+
+    .admin-header h1 {
+        font-size: 1.1rem;
+    }
+
+    .header-date {
+        display: none;
+    }
+
+    .btn-add {
+        order: 3;
+        width: 100%;
+        text-align: center;
+        margin-top: 8px;
+        margin-left: 0;
+    }
+
+    .filter-bar {
+        overflow-x: auto;
+    }
+
+    .comment-admin-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .comment-admin-actions {
+        flex-wrap: wrap;
+    }
+
+    .quick-actions {
+        flex-direction: column;
+    }
+
+    .quick-action-btn {
+        justify-content: center;
+    }
+}
+
+/* Bulk action bar appears only when JS detects selected rows, then sticks above long tables. */
+.bulk-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+    background: var(--admin-card);
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="dark"] .bulk-bar {
+    background: #1e2533;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.bulk-select-all {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--admin-text);
+}
+
+/* Count pill mirrors JS selection state and should remain visually quieter than action buttons. */
+.bulk-count {
+    font-size: 0.85rem;
+    color: var(--admin-muted);
+    padding: 4px 12px;
+    background: rgba(91, 63, 217, 0.08);
+    border-radius: 20px;
+}
+
+[data-theme="dark"] .bulk-count {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.bulk-actions {
+    display: flex;
+    gap: 8px;
+    margin-right: auto;
+}
+
+.bulk-actions .btn-sm {
+    padding: 6px 14px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.82rem;
+}
+
+/* Bulk checkboxes use accent-color so native controls match the admin palette. */
+.bulk-checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--admin-accent, #5b3fd9);
+}
+
+/* Shared confirmation modal built by admin.js for destructive actions and writer rejection. */
+/* Starts hidden; admin.js adds .show after insertion so opacity/scale transition can run. */
+.custom-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.custom-modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* The box begins slightly lowered/scaled, then .show animates it into place. */
+.custom-modal-box {
+    background: var(--admin-card);
+    padding: 30px 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    width: 90%;
+    max-width: 400px;
+    transform: translateY(20px) scale(0.95);
+    transition: all 0.3s ease;
+    text-align: center;
+    border: 1px solid var(--border);
+}
+
+.custom-modal-overlay.show .custom-modal-box {
+    transform: translateY(0) scale(1);
+}
+
+.custom-modal-icon {
+    font-size: 3.5rem;
+    color: var(--red);
+    margin-bottom: 20px;
+}
+
+.custom-modal-text {
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.custom-modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.custom-modal-btn {
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.custom-modal-cancel {
+    background: var(--bg-hover);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.custom-modal-cancel:hover {
+    background: var(--border);
+}
+
+.custom-modal-confirm {
+    background: var(--red);
+    color: white;
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.2);
+}
+
+.custom-modal-confirm:hover {
+    background: #c0392b;
+}
+
+/* ── Quill Editor Styles ── */
+/* Quill ships with its own Snow theme, so !important is used only where library selectors win. */
+.ql-toolbar.ql-snow {
+    border: 2px solid var(--border) !important;
+    border-bottom: none !important;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: var(--bg-hover) !important;
+    font-family: inherit;
+    transition: var(--transition) !important;
+}
+
+.ql-container.ql-snow {
+    border: 2px solid var(--border) !important;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    background: white;
+    font-family: inherit;
+    transition: var(--transition) !important;
+}
+
+.form-group:focus-within .ql-toolbar.ql-snow {
+    border-color: var(--primary) !important;
+}
+
+.form-group:focus-within .ql-container.ql-snow {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(91, 63, 217, 0.08) !important;
+}
+
+/* The editor is tall enough for article writing without forcing the whole form below the fold. */
+.ql-editor {
+    min-height: 400px;
+    font-family: var(--font);
+    font-size: 0.95rem;
+    direction: rtl !important;
+    text-align: right !important;
+    color: var(--text);
+}
+
+.ql-editor ul,
+.ql-editor ol {
+    padding-right: 2em !important;
+    padding-left: 0 !important;
+    list-style-position: outside !important;
+}
+
+/* Quill injects pseudo-markers for lists; hiding them lets native RTL markers render consistently. */
+.ql-editor li::before {
+    display: none !important;
+}
+
+.ql-editor ul li {
+    list-style-type: disc !important;
+}
+
+.ql-editor ol li {
+    list-style-type: decimal !important;
+}
+
+.ql-editor.ql-blank::before {
+    color: var(--text-muted) !important;
+    font-style: normal !important;
+}
+
+/* Quill's default Snow theme is LTR, so these overrides keep dropdown arrows and labels usable. */
+[dir="rtl"] .ql-snow .ql-picker-label {
+    padding-right: 22px !important;
+    /* Space for arrow on the right */
+    padding-left: 8px !important;
+}
+
+[dir="rtl"] .ql-snow .ql-picker-label svg {
+    right: 0 !important;
+    left: auto !important;
+}
+
+[dir="rtl"] .ql-snow .ql-picker-options {
+    right: 0 !important;
+    left: auto !important;
+}
+
+/* Replace Quill's generated picker labels with Arabic text without modifying the library files. */
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-item::before {
+    content: 'عادي' !important;
+}
+
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before {
+    content: 'عنوان رئيسي' !important;
+}
+
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+    content: 'عنوان 2' !important;
+}
+
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+    content: 'عنوان 3' !important;
+}
+
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="4"]::before,
+[dir="rtl"] .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="4"]::before {
+    content: 'عنوان 4' !important;
+}
+
+/* Dark mode adjustments */
+/* These target Quill's internal SVG/icon classes so toolbar controls stay visible in dark mode. */
+[data-theme="dark"] .ql-toolbar.ql-snow,
+[data-theme="dark"] .ql-container.ql-snow {
+    border-color: #334155 !important;
+    background: #1a2332 !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .ql-editor {
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .ql-editor.ql-blank::before {
+    color: #64748b !important;
+}
+
+[data-theme="dark"] .form-group:focus-within .ql-toolbar.ql-snow,
+[data-theme="dark"] .form-group:focus-within .ql-container.ql-snow {
+    border-color: #7c63f0 !important;
+}
+
+[data-theme="dark"] .form-group:focus-within .ql-container.ql-snow {
+    box-shadow: 0 0 0 3px rgba(124, 99, 240, 0.15) !important;
+}
+
+[data-theme="dark"] .ql-snow .ql-stroke {
+    stroke: #94a3b8;
+}
+
+[data-theme="dark"] .ql-snow .ql-fill {
+    fill: #94a3b8;
+}
+
+[data-theme="dark"] .ql-snow .ql-picker {
+    color: #e2e8f0;
+}
+
+[data-theme="dark"] .ql-snow .ql-picker-options {
+    background: #14102b;
+    border-color: #334155;
+}
+
+.icon-action {
+    background: transparent !important;
+    border: none !important;
+    padding: 4px 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    transition: color 0.2s;
+}
+
+.icon-action.btn-edit:hover {
+    color: var(--green);
+}
+
+.icon-action.btn-delete:hover {
+    color: var(--red);
+}
+
+/* =============================================
+   LPOOZA GAMES — Admin Multi-Source Links & Forms
+   ============================================= */
+
+.sidebar-title {
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-title span {
+    color: var(--accent);
+}
+
+.sidebar-logo {
+    color: var(--accent);
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+@media (max-width: 768px) {
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.links-manager-card {
+    margin-top: 18px;
+    border-top: 3px solid var(--accent);
+}
+
+.links-manager-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.links-manager-header h3 {
+    margin: 0;
+    border: none;
+    padding: 0;
+}
+
+.links-hint {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.btn-add-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: white;
+    border: none;
+    font-family: var(--font);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-add-link:hover {
+    background: var(--primary-light);
+}
+
+.links-repeater {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.link-row {
+    display: grid;
+    grid-template-columns: 1.1fr 2fr 1fr 0.9fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 10px;
+    background: var(--admin-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.link-row input,
+.link-row select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--font);
+    font-size: 0.84rem;
+    background: var(--admin-card);
+    color: var(--text);
+    width: 100%;
+    min-width: 0;
+}
+
+.btn-remove-link {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(225, 29, 72, 0.12);
+    color: #e11d48;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.btn-remove-link:hover {
+    background: #e11d48;
+    color: white;
+}
+
+@media (max-width: 1100px) {
+    .link-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .link-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.deals-admin-grid {
+    grid-template-columns: 380px 1fr;
+}
+
+@media (max-width: 1100px) {
+    .deals-admin-grid {
+        grid-template-columns: 1fr;
+    }
+}

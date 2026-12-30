@@ -1,0 +1,21 @@
+# Apache Server Configuration (.htaccess)
+# Controls server behavior for LPOOZA GAMES.
+
+# Security
+Options -Indexes
+ServerSignature Off
+
+<FilesMatch "\.(sql|log|env|md)$">
+    Order deny,allow
+    Deny from all
+</FilesMatch>
+
+# Clean URL Rewriting
+# Example: /article/gta-vi-launch → article.php?slug=gta-vi-launch
+# Example: /category/reviews → category.php?slug=reviews
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^article/([^/]+)/?$ article.php?slug=$1 [QSA,L]
+RewriteRule ^category/([^/]+)/?$ category.php?slug=$1 [QSA,L]
+RewriteRule ^deals/?$ deals.php [QSA,L]
